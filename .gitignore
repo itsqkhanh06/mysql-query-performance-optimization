@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+/tmp/
+
+# Local credentials and database clients.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
