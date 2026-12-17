@@ -11,7 +11,9 @@ Repository lưu sơ đồ, worklog và minh chứng theo tiến độ 4 tuần.
 
 ## Tuần 2
 
-Thêm mã nguồn và minh chứng của tuần này tại thư mục `week2/` sau khi triển khai.
+- [Tổng quan và hướng dẫn tái lập](week2/README.md)
+- [Worklog](week2/worklog.md)
+- [Danh mục minh chứng](week2/evidence/README.md)
 
 ## Tuần 3
 
