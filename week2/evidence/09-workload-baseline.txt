@@ -1,0 +1,17 @@
+Source: PowerShell transcript; password and command line omitted.
+Date: 2026-12-17 (exact run time not included in supplied transcript).
+Database: query_perf on database-1 (AWS region us-east-1).
+
+connection_check
+1
+EXPLAIN
+-> Sort: bench_records.`status`  (actual time=358..358 rows=5 loops=1)
+    -> Table scan on <temporary>  (actual time=356..356 rows=5 loops=1)
+        -> Aggregate using temporary table  (actual time=356..356 rows=5 loops=1)
+            -> Filter: ((bench_records.account_id between 120000 and 140000) and (bench_records.created_at >= TIMESTAMP'2024-01-01 00:00:00') and (bench_records.created_at < TIMESTAMP'2025-01-01 00:00:00'))  (cost=100375 rows=12275) (actual time=41.9..347 rows=20001 loops=1)
+                -> Table scan on bench_records  (cost=100375 rows=994539) (actual time=1.28..295 rows=1e+6 loops=1)
+
+slow_log_probe
+0
+
+Note: SLEEP(1.2) returned 0 (completed without interruption). Confirming this query was exported requires checking the RDS slow-query log in CloudWatch Logs.
