@@ -1,0 +1,7 @@
+# RDS reboot confirmation — database-1
+
+Observed in the AWS Console for account `637423272984`, region `us-east-1`.
+
+- Instance status after reboot: `Available`.
+- Recent RDS events at December 17, 2026 20:52 (UTC+07:00): `DB instance shutdown`, followed by `DB instance restarted`.
+- This confirms that the approved reboot completed. It does not establish the effective MySQL variable values or that a slow-query event was emitted; both still require post-reboot verification.
