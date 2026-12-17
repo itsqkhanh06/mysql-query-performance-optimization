@@ -1,0 +1,14 @@
+Source: SSH connectivity check from the task runner after restarting AWS Academy Learner Lab.
+Observed: 2026-12-17 10:16 UTC.
+Instance: i-0dc324b919a49930a (EC2 Console showed Running; system, instance, and EBS status checks passed).
+The instance received a new dynamic public IPv4 after the lab restart. Read the current address from EC2 Console before connecting; it is omitted here to avoid documenting a stale address.
+The SSH security group was updated with the user-approved TCP 22 rule limited to one /32. Existing rules were retained. The database security group was not changed.
+
+Check command (key path and current address intentionally omitted):
+ssh -T -i <private-key> -o BatchMode=yes -o ConnectTimeout=12 -o StrictHostKeyChecking=accept-new ec2-user@<current-public-ip> 'printf ssh_ok'
+
+Output:
+ssh_ok
+Post-restart private RDS connectivity check from the same EC2 instance:
+The command opened TCP to the private RDS endpoint on 3306 and returned:
+rds_tcp_ok
