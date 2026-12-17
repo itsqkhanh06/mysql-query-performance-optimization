@@ -1,0 +1,10 @@
+Source: CloudWatch Logs console, account `637423272984`, region `us-east-1`; observed in the AWS Academy Learner Lab Chrome profile `quangkhanhpvt@gmail.com`.
+Log group: `/aws/rds/instance/database-1/slowquery`
+Log stream: `database-1`
+
+Two slow-query events for the post-reboot probe were visible:
+
+- `2026-12-17T13:57:56.176208Z`; query time `1.502778` seconds; rows sent/examined `1/1`.
+- `2026-12-17T14:05:32.888602Z`; query time `1.502974` seconds; rows sent/examined `1/1`.
+
+Both event bodies include `SELECT SLEEP(1.5) AS slow_log_probe;`. The saved screenshot shows the CloudWatch event list, account ID, region, and student ID `24110247`.
