@@ -1,0 +1,13 @@
+Evidence source: PowerShell transcript of the RDS load command.
+Execution timestamp was not included in the terminal excerpt.
+
+Successful invocation (password entered interactively and not captured):
+ssh -tt -i '<local-key-file>' ec2-user@3.89.211.47 'mariadb --host=database-1.cz6gsokae86w.us-east-1.rds.amazonaws.com --user=admin --password --ssl-ca=global-bundle.pem --ssl-verify-server-cert < schema.sql'
+
+Client output:
+Enter password:
+row_count
+1000000
+Connection to 3.89.211.47 closed.
+
+An earlier attempt returned MySQL error 1045; the subsequent retry completed successfully. No password is included here.
