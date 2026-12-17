@@ -1,0 +1,18 @@
+Source: PowerShell transcript; exact command time not included.
+Context: Read-only MariaDB diagnostics against RDS database-1 from EC2 after the approved reboot. The script then ran `SELECT SLEEP(1.5)` as a slow-query probe.
+
+Variable_name   Value
+log_output      FILE
+long_query_time 1.000000
+slow_query_log  ON
+
+Variable_name   Value
+Slow_queries    0
+
+slow_log_probe
+0
+
+Variable_name   Value
+Slow_queries    1
+
+The Slow_queries counter increased from 0 to 1 after the 1.5-second probe. This confirms the runtime slow-query setting and counter behavior. CloudWatch delivery was verified separately afterward; see `15-cloudwatch-slowquery-event.txt`.
