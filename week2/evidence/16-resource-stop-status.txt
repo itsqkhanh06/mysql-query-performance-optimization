@@ -5,4 +5,4 @@ EC2 instance i-0dc324b919a49930a (t3.micro, us-east-1b): Console status Stopped.
 
 RDS database-1 (db.t3.micro): Console status `Stopped temporarily`, with 0 connections. The stop operation is complete. AWS stated that RDS restarts automatically after a maximum of 7 days (December 24, 2026, 21:26 UTC+07:00). The action is temporary and does not delete the DB or its data. Provisioned storage and backups remain billable during the stop; EC2 EBS storage also remains billable.
 
-Evidence: 16-ec2-stopped.jpg and 16-rds-temporarily-stopped.jpg.
+Evidence: 16-ec2-stopped.png and 16-rds-temporarily-stopped.png.
