@@ -1,0 +1,27 @@
+AWS Academy Learner Lab — Console verification and role attachment
+Checked: 2026-12-17 15:59 UTC (22:59 UTC+07:00)
+Account: 637423272984
+Region: us-east-1
+
+IAM Console
+Role: LabRole
+Role ARN: arn:aws:iam::637423272984:role/LabRole
+EC2 instance profile: LabInstanceProfile
+Instance profile ARN: arn:aws:iam::637423272984:instance-profile/LabInstanceProfile
+
+EC2 Console, instance i-0dc324b919a49930a
+State: Stopped
+IAM role: LabRole
+The console confirmed: LabInstanceProfile attached successfully.
+
+RDS Console
+Instance: database-1
+State: Stopped temporarily
+DB security group inbound: TCP 3306 from EC2 client security group sg-0af8a8d8d20b9dac1
+
+CloudWatch Logs
+Group: /aws/rds/instance/database-1/slowquery
+Two SLEEP(1.5) probe events observed, with query times 1.502778s and 1.502974s.
+
+Learner Lab panel
+At 2026-12-17 15:55 UTC (22:55 UTC+07:00), displayed usage was $0 of $50. This is a current panel reading, not evidence of a pre-creation cost review.
