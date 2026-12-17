@@ -1,0 +1,13 @@
+Source: PowerShell transcript; exact command time not included.
+Context: Read-only MariaDB diagnostic run against RDS database-1 from EC2.
+RDS console showed instance parameter group mysql-query-performance-mysql84 with status Pending reboot.
+
+Variable_name   Value
+log_output      FILE
+long_query_time 10.000000
+slow_query_log  OFF
+
+Variable_name   Value
+Slow_queries    1
+
+CloudWatch Logs inspection after the baseline found no log group matching /aws/rds/instance/database-1/slowquery. The Slow_queries counter is not attributed to a particular query in this transcript.
