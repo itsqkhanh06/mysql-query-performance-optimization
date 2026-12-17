@@ -1,0 +1,7 @@
+# EC2 workload / baseline
+
+Chạy workload từ EC2 benchmark client trong cùng VPC sau khi cài MySQL/MariaDB client. EC2 `i-0dc324b919a49930a` hiện đã dừng sau khi thu thập minh chứng; khởi động lại từ EC2 Console trước khi tái lập. RDS `database-1` cũng được yêu cầu dừng tạm và cần ở trạng thái Available trước khi chạy SQL. Repo Amazon Linux 2023 mặc định của Learner Lab không có gói `sysbench`, nên baseline chuẩn bị dùng `EXPLAIN ANALYZE` trên bảng một triệu dòng. Một lần baseline đã chạy và output được lưu tại [`../evidence/09-workload-baseline.txt`](../evidence/09-workload-baseline.txt). Đây là một lần đo truy vấn chưa index, không phải so sánh trước/sau.
+
+Nạp dữ liệu đúng một lần bằng `../rds/schema.sql`; lệnh in `COUNT(*)` ở cuối để xác minh row count. Sau đó chạy `../rds/baseline.sql`: truy vấn range/group chưa có index phụ, kèm `EXPLAIN ANALYZE` để lấy thời gian thực thi. Cuối cùng file chạy `SLEEP(1.2)` làm probe slow log (`long_query_time=1`); output trả `0` nghĩa là sleep hoàn tất. Diagnostic trước reboot ghi runtime OFF/10s. Sau reboot, runtime ON/1s; probe `SLEEP(1.5)` làm tăng counter và xuất hiện hai lần trong CloudWatch. Xem [ảnh event](../evidence/15-cloudwatch-slowquery-event.jpg) và [bản chép](../evidence/15-cloudwatch-slowquery-event.txt). Chưa thêm index trước khi ghi nhận baseline.
+
+Client sẽ hỏi mật khẩu tương tác trong terminal. Dùng RDS CA bundle và kiểm tra TLS server như hướng dẫn trong `../rds/README.md`; không đặt mật khẩu vào đối số lệnh, biến shell hoặc tệp trong repository.
