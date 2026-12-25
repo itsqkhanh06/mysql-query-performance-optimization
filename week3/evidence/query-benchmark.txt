@@ -68,6 +68,19 @@ After the change, require_secure_transport=ON and a TLS query still returned 1.
 slow_query_log=ON
 Slow_queries was 2 before SELECT SLEEP(1.2), the probe returned 0, then Slow_queries was 3.
 
-CloudWatch: EnabledCloudwatchLogsExports contains slowquery. Dashboard mysql-query-performance-week3 is deployed from CloudFormation and its log widget displayed the existing 2026-12-17 SLEEP probe. After the week 3 probe and mysql.rds_rotate_slow_log, the log stream lastEventTimestamp still showed 1797516332888 (2026-12-17); a new probe event was not observed in CloudWatch at the time of verification. The RDS slow-query counter and local RDS log file were updated, but the report does not claim the new event reached CloudWatch.
+Initial CloudWatch check: EnabledCloudwatchLogsExports contains slowquery. Dashboard mysql-query-performance-week3 is deployed from CloudFormation and its log widget displayed the existing 2026-12-17 SLEEP probe. After the first Week 3 probe and mysql.rds_rotate_slow_log, the log stream lastEventTimestamp still showed 1797516332888 (2026-12-17); a new probe event was not observed at that time. The later successful follow-up is recorded below and supersedes this initial check.
 
 The EC2 stop request completed (stopped). RDS stop request was sent after measurements; final status is recorded in deployment-status.txt.
+
+Follow-up CloudWatch delivery verification (2026-12-25):
+After restarting EC2/RDS temporarily, an additional TLS-verified SSM probe ran successfully (command 5772484d-a7a9-439a-9f74-db81ec13a440; status Success; SQL output 0):
+SELECT SLEEP(1.2);
+CALL mysql.rds_rotate_slow_log();
+
+CloudWatch Logs filter-log-events returned the fresh event from /aws/rds/instance/database-1/slowquery:
+event timestamp: 2026-12-25T02:34:42.614911Z
+ingestion timestamp: 2026-12-25T02:34:45.117Z
+query: SELECT SLEEP(1.2);
+Query_time: 1.200288 seconds
+The refreshed mysql-query-performance-week3 dashboard widget displayed this event as its first row. `describe-log-streams` still returned a stale lastEventTimestamp for stream database-1, so verification relies on the returned event and the rendered dashboard widget.
+Resources were sent stop requests after this verification; EC2 and RDS were both confirmed stopped at 2026-12-25 02:43:06 UTC in deployment-status.txt.

@@ -10,7 +10,7 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 |---|---|---|
 | Tối ưu truy vấn và so sánh trước/sau | Chạy cùng workload 5 lần trước và sau, kiểm tra index và so sánh kết quả | Đã đo thật trên 1.000.000 dòng; median EXPLAIN ANALYZE 357 ms → 16.2 ms, covering index range scan sau tối ưu. Transcript ở `evidence/query-benchmark.txt` |
 | Bảo mật kết nối và log | `rds/security-checks.sql` kiểm tra TLS và slow-query settings; kết nối chỉ từ EC2 trong client SG | TLS certificate verification thành công; RDS bắt buộc TLS (`require_secure_transport=ON`); slow log bật, threshold 1s. Credential được reset theo user approval và giữ ngoài Git |
-| Monitoring | CloudWatch dashboard gồm CPU/connection, read/write latency, và slow-query events | Dashboard/stack đã xác minh; widget hiển thị event probe cũ. Probe tuần 3 tăng `Slow_queries` 2→3; chưa quan sát được event probe mới trong CloudWatch lúc kiểm tra |
+| Monitoring | CloudWatch dashboard gồm CPU/connection, read/write latency, và slow-query events | Stack/dashboard đã xác minh; sau probe TLS bổ sung, CloudWatch filter và dashboard widget cùng hiển thị event `2026-12-25T02:34:42.614911Z`, `Query_time=1.200288s`. AWS log-stream `lastEventTimestamp` còn stale, nên bằng chứng dùng log event thực và widget đã refresh |
 | Automation/IaC | CloudFormation quản lý dashboard với parameter DB/log group và tags Project/Owner | Đã validate template và stack `CREATE_COMPLETE` |
 
 ## Trình tự SQL khi tài nguyên sẵn sàng
@@ -28,11 +28,12 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 - Dashboard: `mysql-query-performance-week3` ở `us-east-1`.
 - Template chỉ tạo CloudWatch dashboard, không tạo hay sửa DB, EC2, IAM, security groups hoặc credentials.
 - Dashboard có metric CPU/active connections, read/write latency và truy vấn slow-query log group `/aws/rds/instance/database-1/slowquery`.
+- Ảnh dashboard có event probe mới tại [`evidence/03-cloudwatch-dashboard.png`](evidence/03-cloudwatch-dashboard.png); CloudWatch filter output/SSM command ghi trong `evidence/deployment-status.txt`.
 - Xem transcript xác minh trong [`evidence/`](evidence/README.md).
 
 ## Trạng thái tài nguyên cuối lần kiểm tra
 
-Ngày 25/12/2026, benchmark hoàn tất qua EC2 `i-0dc324b919a49930a` với profile `LabInstanceProfile`; CLI xác nhận EC2 và RDS đều `stopped`. RDS master password được đặt lại sau khi user cho phép; giá trị random chỉ nằm trong `/home/ec2-user/.my.cnf` trên EBS mã hóa, quyền `600`, không nằm trong repository. Xem trạng thái cuối trong `evidence/deployment-status.txt`.
+Ngày 25/12/2026, benchmark và probe CloudWatch hoàn tất qua EC2 `i-0dc324b919a49930a` với profile `LabInstanceProfile`; lệnh AWS CLI xác nhận EC2 và RDS đều `stopped` lúc 02:43:06 UTC sau lần kiểm tra cuối. RDS master password được đặt lại sau khi user cho phép; giá trị random chỉ nằm trong `/home/ec2-user/.my.cnf` trên EBS mã hóa, quyền `600`, không nằm trong repository.
 
 ## Minh chứng và báo cáo
 

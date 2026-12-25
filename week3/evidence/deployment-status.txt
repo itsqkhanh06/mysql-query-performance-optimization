@@ -50,8 +50,31 @@ TLS client: official us-east-1 RDS CA bundle, hostname verification enabled. Ver
 RDS admin credential was reset after user approval. Random credential is only on the EC2 encrypted EBS volume in /home/ec2-user/.my.cnf, owner ec2-user, mode 600. No credential is in this repository or transcript.
 
 Week 3 SQL benchmark details and observed outputs are in query-benchmark.txt.
-CloudWatch dashboard mysql-query-performance-week3 remains deployed. Its slow-query widget showed the existing 2026-12-17 SLEEP probe. The Week 3 SLEEP(1.2) probe increased the RDS Slow_queries counter from 2 to 3; after rotating the RDS slow log, the CloudWatch stream lastEventTimestamp still returned 1797516332888 (2026-12-17), so a new probe event was not observed in CloudWatch at verification time.
+At the first verification, the CloudWatch dashboard showed only the existing 2026-12-17 SLEEP probe. The Week 3 SLEEP(1.2) probe increased the RDS Slow_queries counter from 2 to 3; after rotating the RDS slow log, `describe-log-streams.lastEventTimestamp` still returned 1797516332888 (2026-12-17), so the new probe was not observed at that point. The follow-up below supersedes this initial observation.
 
 Final resource status checked at 2026-12-25 02:21 UTC:
 aws ec2 describe-instances ... i-0dc324b919a49930a => stopped
 aws rds describe-db-instances ... database-1 => stopped
+
+AWS Console dashboard screenshot captured at 2026-12-25 02:36:38 UTC:
+week3/evidence/03-cloudwatch-dashboard.png
+The screenshot shows Account ID 637423272984, United States (N. Virginia), UTC time-range controls, CPU/connections and latency widgets, and the fresh 2026-12-25 slow-query event. Chrome tabs/address bar were cropped from the screenshot; no dashboard data was altered.
+
+Follow-up CloudWatch/SQL verification (2026-12-25, AWS account 637423272984, us-east-1):
+EC2 i-0dc324b919a49930a and RDS database-1 were started temporarily for one more probe. EC2 SSM returned Online and RDS returned available.
+SSM command: 5772484d-a7a9-439a-9f74-db81ec13a440
+SSM invocation status/output: Success / 0
+SQL: SELECT SLEEP(1.2); CALL mysql.rds_rotate_slow_log();
+Client used /home/ec2-user/.my.cnf (mode 600) and the official RDS CA bundle with server certificate verification; no secret was emitted.
+
+CloudWatch Logs filter-log-events returned:
+timestamp: 2026-12-25T02:34:42.614911Z
+ingestionTime: 2026-12-25T02:34:45.117Z
+Query_time: 1.200288 seconds; query: SELECT SLEEP(1.2);
+The refreshed dashboard widget displayed that event as its first row. The log-stream describe output still had a stale lastEventTimestamp value; filter-log-events and the rendered widget provide the fresh-event evidence.
+
+At 2026-12-25 02:37:17 UTC, stop requests for EC2 and RDS were accepted. Follow the final status lines below for completion.
+
+Final resource status verified at 2026-12-25 02:43:06 UTC:
+aws ec2 describe-instances --region us-east-1 --instance-ids i-0dc324b919a49930a => stopped
+aws rds describe-db-instances --region us-east-1 --db-instance-identifier database-1 => stopped
