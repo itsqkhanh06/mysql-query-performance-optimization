@@ -8,20 +8,19 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 
 | Yêu cầu | Việc làm / kiểm chứng | Trạng thái |
 |---|---|---|
-| Tối ưu truy vấn và so sánh trước/sau | Chạy `rds/01-before.sql`, kiểm tra index, chạy `rds/02-add-index.sql` một lần, rồi chạy `rds/03-after.sql`; giữ đủ output và lặp cùng query ít nhất 5 lần | Kịch bản đã chuẩn bị; chưa đo tuần 3 vì RDS và EC2 hiện dừng |
-| Bảo mật kết nối và log | `rds/security-checks.sql` kiểm tra TLS phiên hiện tại và slow-query settings; kết nối chỉ từ EC2 trong client SG | Kiến trúc private/RDS SG và slow-query log đã có từ tuần 2; chưa có output kiểm tra TLS tuần 3 |
-| Monitoring | CloudWatch dashboard gồm CPU/connection, read/write latency, và slow-query events | Đã deploy và xác minh dashboard/stack (xem `evidence/`) |
+| Tối ưu truy vấn và so sánh trước/sau | Chạy cùng workload 5 lần trước và sau, kiểm tra index và so sánh kết quả | Đã đo thật trên 1.000.000 dòng; median EXPLAIN ANALYZE 357 ms → 16.2 ms, covering index range scan sau tối ưu. Transcript ở `evidence/query-benchmark.txt` |
+| Bảo mật kết nối và log | `rds/security-checks.sql` kiểm tra TLS và slow-query settings; kết nối chỉ từ EC2 trong client SG | TLS certificate verification thành công; RDS bắt buộc TLS (`require_secure_transport=ON`); slow log bật, threshold 1s. Credential được reset theo user approval và giữ ngoài Git |
+| Monitoring | CloudWatch dashboard gồm CPU/connection, read/write latency, và slow-query events | Dashboard/stack đã xác minh; widget hiển thị event probe cũ. Probe tuần 3 tăng `Slow_queries` 2→3; chưa quan sát được event probe mới trong CloudWatch lúc kiểm tra |
 | Automation/IaC | CloudFormation quản lý dashboard với parameter DB/log group và tags Project/Owner | Đã validate template và stack `CREATE_COMPLETE` |
 
 ## Trình tự SQL khi tài nguyên sẵn sàng
 
-1. Khởi động RDS và EC2 hiện có, đợi RDS `Available`; đọc public IP mới của EC2 nếu cần SSH.
-2. Dùng client EC2 và RDS CA bundle để kết nối TLS đã xác minh. Không ghi mật khẩu vào lệnh, file, log hoặc repository.
-3. Chạy `01-before.sql`; lưu output `COUNT(*)` và `EXPLAIN ANALYZE`, đồng thời lặp query năm lần và ghi từng kết quả/cache state.
-4. Chạy `SHOW INDEX`, tạo index trong `02-add-index.sql` đúng một lần, rồi xác nhận index.
-5. Chạy đúng workload trong `03-after.sql` năm lần; đối chiếu execution plan, thời gian, số dòng, và tính đúng của kết quả.
-6. Chạy `security-checks.sql` qua cùng TLS session. Lưu output không có secrets.
-7. Lưu bằng chứng, dừng EC2/RDS sau khi hoàn tất để giảm compute cost. RDS storage/backup vẫn có thể phát sinh phí và instance có thể tự khởi động sau tối đa 7 ngày.
+1. RDS/EC2 đã khởi động; client EC2 dùng RDS CA bundle chính thức và TLS certificate verification.
+2. Baseline query đã chạy năm lần trước khi index; `SHOW INDEX` chỉ có PRIMARY.
+3. Tạo `idx_bench_account_created_status_amount` một lần; xác nhận đủ bốn cột trong index.
+4. Chạy cùng query năm lần sau index; so sánh cả kết quả nhóm status lẫn plan. Các số liệu thật nằm trong `evidence/query-benchmark.txt`.
+5. Bật `require_secure_transport=ON`, xác minh slow log `ON`, threshold 1 giây; probe `SLEEP(1.2)` làm `Slow_queries` tăng từ 2 lên 3.
+6. EC2 và RDS đã dừng sau khi hoàn tất; trạng thái cuối được ghi trong `evidence/deployment-status.txt`.
 
 ## Monitoring/IaC đã xác minh
 
@@ -30,6 +29,10 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 - Template chỉ tạo CloudWatch dashboard, không tạo hay sửa DB, EC2, IAM, security groups hoặc credentials.
 - Dashboard có metric CPU/active connections, read/write latency và truy vấn slow-query log group `/aws/rds/instance/database-1/slowquery`.
 - Xem transcript xác minh trong [`evidence/`](evidence/README.md).
+
+## Trạng thái tài nguyên cuối lần kiểm tra
+
+Ngày 25/12/2026, benchmark hoàn tất qua EC2 `i-0dc324b919a49930a` với profile `LabInstanceProfile`; CLI xác nhận EC2 và RDS đều `stopped`. RDS master password được đặt lại sau khi user cho phép; giá trị random chỉ nằm trong `/home/ec2-user/.my.cnf` trên EBS mã hóa, quyền `600`, không nằm trong repository. Xem trạng thái cuối trong `evidence/deployment-status.txt`.
 
 ## Minh chứng và báo cáo
 

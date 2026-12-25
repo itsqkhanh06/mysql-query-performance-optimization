@@ -31,4 +31,27 @@ Output: TCP 3306 only from security group sg-0af8a8d8d20b9dac1; no IPv4/IPv6 CID
 
 Credential check: EC2 has no readable ~/.my.cnf; RDS has no AWS-managed master secret; the local DBeaver profile found on this computer points to 127.0.0.1, not the RDS endpoint. No Week 3 database login was available to run SQL.
 
-No Week 3 before/after SQL measurements were produced. This file records only observed AWS resource outputs.
+At the 01:54 UTC snapshot, no Week 3 before/after SQL measurements had been produced. The later verified benchmark and security outputs are appended below and detailed in query-benchmark.txt.
+
+Week 3 completed verification (2026-12-25, us-east-1)
+AWS account: 637423272984
+EC2: i-0dc324b919a49930a, LabInstanceProfile/LabRole. Started for SQL work, then stopped; final CLI query returned stopped.
+RDS: database-1, MySQL 8.4.13, private, storage encrypted. Started for SQL work, then stopped; final CLI query returned stopped.
+DB security group: sg-0c86d17fa796c9405 allows TCP 3306 only from client SG sg-0af8a8d8d20b9dac1; no CIDR ingress (rechecked earlier in this transcript).
+CloudWatch export: EnabledCloudwatchLogsExports contains slowquery.
+
+RDS parameter group mysql-query-performance-mysql84 was changed with ApplyMethod=immediate:
+require_secure_transport: ON (verified through performance_schema.global_variables; TLS query still returned 1).
+slow_query_log: ON
+long_query_time: 1.000000
+log_output: FILE
+
+TLS client: official us-east-1 RDS CA bundle, hostname verification enabled. Verified cipher TLS_AES_256_GCM_SHA384.
+RDS admin credential was reset after user approval. Random credential is only on the EC2 encrypted EBS volume in /home/ec2-user/.my.cnf, owner ec2-user, mode 600. No credential is in this repository or transcript.
+
+Week 3 SQL benchmark details and observed outputs are in query-benchmark.txt.
+CloudWatch dashboard mysql-query-performance-week3 remains deployed. Its slow-query widget showed the existing 2026-12-17 SLEEP probe. The Week 3 SLEEP(1.2) probe increased the RDS Slow_queries counter from 2 to 3; after rotating the RDS slow log, the CloudWatch stream lastEventTimestamp still returned 1797516332888 (2026-12-17), so a new probe event was not observed in CloudWatch at verification time.
+
+Final resource status checked at 2026-12-25 02:21 UTC:
+aws ec2 describe-instances ... i-0dc324b919a49930a => stopped
+aws rds describe-db-instances ... database-1 => stopped
