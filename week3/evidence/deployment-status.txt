@@ -1,0 +1,22 @@
+Week 3 AWS verification transcript
+Region: us-east-1
+AWS account: 637423272984
+
+Command: aws cloudformation describe-stacks --region us-east-1 --stack-name mysql-query-performance-week3-monitoring --query 'Stacks[0].StackStatus' --output text
+Output: CREATE_COMPLETE
+
+Command: aws cloudwatch get-dashboard --region us-east-1 --dashboard-name mysql-query-performance-week3 --query DashboardName --output text
+Output: mysql-query-performance-week3
+
+Dashboard checked in AWS Console. CPU/active connection and read/write latency widgets rendered; the slow-query log widget returned the existing December 17, 2026 SLEEP probe event when the dashboard window was set to two weeks.
+
+Command: aws ec2 describe-instances --region us-east-1 --instance-ids i-0dc324b919a49930a --query 'Reservations[0].Instances[0].State.Name' --output text
+Output: stopped
+
+Command: aws rds describe-db-instances --region us-east-1 --db-instance-identifier database-1 --query 'DBInstances[0].DBInstanceStatus' --output text
+Output: stopped
+
+Command: aws ssm describe-instance-information --region us-east-1 --filters Key=InstanceIds,Values=i-0dc324b919a49930a --query 'InstanceInformationList[0].PingStatus' --output text
+Output: None
+
+No Week 3 before/after SQL measurements were produced. This file records only observed AWS resource outputs.
