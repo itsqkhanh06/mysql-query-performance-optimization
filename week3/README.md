@@ -31,6 +31,12 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 - Ảnh dashboard có event probe mới tại [`evidence/03-cloudwatch-dashboard.png`](evidence/03-cloudwatch-dashboard.png); CloudWatch filter output/SSM command ghi trong `evidence/deployment-status.txt`.
 - Xem transcript xác minh trong [`evidence/`](evidence/README.md).
 
+## Monitoring option và resource tags
+
+- Enhanced Monitoring đã tắt. RDS dùng Database Insights Standard; tùy chọn Advanced bị khóa trong Learner Lab và trang Modify không có công tắc Performance Insights. Vì vậy Performance Insights không được bật/xác minh trong môi trường này. Xem [ảnh giới hạn monitoring](../week2/evidence/04-rds-monitoring-limit.png).
+- Tags `Project=mysql-query-performance-optimization` và `Owner=student-team` đã được xác minh trên EC2 và RDS qua [ảnh tags EC2](../week2/evidence/17-ec2-tags.png) và [ảnh tags RDS](../week2/evidence/17-rds-tags.png).
+- CloudFormation template khai báo cùng hai tags cho dashboard, và lệnh deploy trong [hướng dẫn IaC](cloudformation/README.md) truyền hai tags cho stack.
+
 ## Trạng thái tài nguyên
 
 - EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile`, trạng thái `stopped`.
