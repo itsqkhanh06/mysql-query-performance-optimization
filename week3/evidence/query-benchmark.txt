@@ -1,0 +1,73 @@
+Week 3 database benchmark and security transcript
+Date: 2026-12-25 (UTC; RDS session activity around 02:01 UTC)
+AWS account: 637423272984
+Region: us-east-1
+RDS: database-1 (MySQL 8.4.13), private, encrypted storage
+Client: EC2 i-0dc324b919a49930a, LabInstanceProfile / LabRole
+
+Connection and workload verification (SSM command 86da3275-53b4-4e51-8964-6625257fb5e9):
+tls_login: 1
+TLS cipher: TLS_AES_256_GCM_SHA384
+row_count: 1000000
+The client used the official us-east-1 RDS CA bundle and certificate verification.
+The RDS master password was reset after user authorization. A random new value is stored only in /home/ec2-user/.my.cnf (owner ec2-user, mode 600) on the encrypted EC2 EBS volume; it is not included here or in Git.
+
+Exact workload (same filters and grouping before and after):
+SELECT status, COUNT(*) AS row_count, SUM(amount) AS total_amount
+FROM query_perf.bench_records
+WHERE account_id BETWEEN 120000 AND 140000
+  AND created_at >= '2024-01-01 00:00:00'
+  AND created_at <  '2025-01-01 00:00:00'
+GROUP BY status
+ORDER BY status;
+
+The remote shell passed the two datetime literals as equivalent CAST(hex-string AS DATETIME) expressions to keep shell quoting unambiguous. EXPLAIN output resolved them to the same 2024-01-01 and 2025-01-01 bounds shown above.
+
+Before index (SSM command a0397bf6-77e1-459f-9478-b5f704ba404b):
+COUNT(*): 1000000
+SHOW INDEX: PRIMARY on id only.
+Five EXPLAIN ANALYZE runs; root iterator actual end time (ms):
+1. 1147
+2. 834
+3. 352
+4. 354
+5. 357
+Plan: table scan on bench_records (rows=1e+6), filter account/date, temporary aggregate and sort by status.
+
+Index creation (SSM command 52a04826-46ee-4c5c-9d3c-9a049d58196e):
+CREATE INDEX idx_bench_account_created_status_amount
+ON query_perf.bench_records (account_id, created_at, status, amount);
+SHOW INDEX confirmed the four columns in that order.
+
+After index (SSM command a760817d-b230-4625-89bc-2262b1055e2b):
+COUNT(*): 1000000
+Five EXPLAIN ANALYZE runs; root iterator actual end time (ms):
+1. 26.4
+2. 16.1
+3. 16.2
+4. 16.0
+5. 16.6
+Plan: covering index range scan on idx_bench_account_created_status_amount for account_id and created_at; 20,001 qualifying rows, followed by temporary aggregate and sort.
+
+Median root-plan time: 357 ms before, 16.2 ms after. Median reduction: 95.46%; speedup: 22.04x. The first two unindexed runs were substantially slower (cold/warming effects); the medians and all five samples are reported rather than choosing only the fastest run.
+
+Result equality check (SSM command 68d54021-534f-4591-b433-d58db48fb2fd):
+Indexed plan and forced-full-scan query returned identical output:
+status  count  total_amount
+0       4001   1200300.00
+1       4000   1199940.00
+2       4000   1199980.00
+3       4000   1200020.00
+4       4000   1200060.00
+
+Security and slow-query checks (SSM command d2fff71e-df9e-46ad-a83e-c183c04deafa):
+log_output=FILE
+long_query_time=1.000000
+require_secure_transport was OFF before the week 3 change; it was set to 1 with ApplyMethod=immediate on mysql-query-performance-mysql84.
+After the change, require_secure_transport=ON and a TLS query still returned 1.
+slow_query_log=ON
+Slow_queries was 2 before SELECT SLEEP(1.2), the probe returned 0, then Slow_queries was 3.
+
+CloudWatch: EnabledCloudwatchLogsExports contains slowquery. Dashboard mysql-query-performance-week3 is deployed from CloudFormation and its log widget displayed the existing 2026-12-17 SLEEP probe. After the week 3 probe and mysql.rds_rotate_slow_log, the log stream lastEventTimestamp still showed 1797516332888 (2026-12-17); a new probe event was not observed in CloudWatch at the time of verification. The RDS slow-query counter and local RDS log file were updated, but the report does not claim the new event reached CloudWatch.
+
+The EC2 stop request completed (stopped). RDS stop request was sent after measurements; final status is recorded in deployment-status.txt.
