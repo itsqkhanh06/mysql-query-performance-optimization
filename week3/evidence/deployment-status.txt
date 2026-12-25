@@ -1,6 +1,7 @@
 Week 3 AWS verification transcript
 Region: us-east-1
 AWS account: 637423272984
+Verification time: 2026-12-25T01:54:09Z (CloudShell UTC)
 
 Command: aws cloudformation describe-stacks --region us-east-1 --stack-name mysql-query-performance-week3-monitoring --query 'Stacks[0].StackStatus' --output text
 Output: CREATE_COMPLETE
@@ -18,5 +19,16 @@ Output: stopped
 
 Command: aws ssm describe-instance-information --region us-east-1 --filters Key=InstanceIds,Values=i-0dc324b919a49930a --query 'InstanceInformationList[0].PingStatus' --output text
 Output: None
+
+Command: aws rds describe-db-instances --region us-east-1 --db-instance-identifier database-1 --query 'DBInstances[0].[DBInstanceStatus,PubliclyAccessible,EngineVersion,DBInstanceClass,StorageEncrypted,MasterUsername,MasterUserSecret.SecretArn]' --output text
+Output: stopped False 8.4.13 db.t3.micro True admin None
+
+Command: aws ec2 describe-instances --region us-east-1 --instance-ids i-0dc324b919a49930a --query 'Reservations[0].Instances[0].[State.Name,IamInstanceProfile.Arn]' --output text
+Output: stopped arn:aws:iam::637423272984:instance-profile/LabInstanceProfile
+
+Command: aws ec2 describe-security-groups --region us-east-1 --group-ids sg-0c86d17fa796c9405 --query 'SecurityGroups[0].IpPermissions' --output json
+Output: TCP 3306 only from security group sg-0af8a8d8d20b9dac1; no IPv4/IPv6 CIDR ingress.
+
+Credential check: EC2 has no readable ~/.my.cnf; RDS has no AWS-managed master secret; the local DBeaver profile found on this computer points to 127.0.0.1, not the RDS endpoint. No Week 3 database login was available to run SQL.
 
 No Week 3 before/after SQL measurements were produced. This file records only observed AWS resource outputs.
