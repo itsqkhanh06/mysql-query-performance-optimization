@@ -1,6 +1,6 @@
 # Tối ưu hiệu năng truy vấn MySQL trên AWS RDS
 
-Repository lưu sơ đồ, worklog và minh chứng theo tiến độ 4 tuần.
+Repository lưu sơ đồ, mã nguồn, worklog và minh chứng theo tiến độ 4 tuần.
 
 ## Tuần 1
 
@@ -17,7 +17,10 @@ Repository lưu sơ đồ, worklog và minh chứng theo tiến độ 4 tuần.
 
 ## Tuần 3
 
-Thêm mã nguồn và minh chứng của tuần này tại thư mục `week3/` sau khi triển khai.
+- [Tổng quan, checklist và kết quả xác minh](week3/README.md)
+- [CloudFormation dashboard](week3/cloudformation/README.md)
+- [SQL và cấu hình tuần 3](week3/rds/)
+- [Minh chứng benchmark, bảo mật và CloudWatch](week3/evidence/README.md)
 
 ## Tuần 4
 
