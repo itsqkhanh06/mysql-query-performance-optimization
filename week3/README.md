@@ -35,6 +35,8 @@ Tiếp nối workload `query_perf.bench_records` và truy vấn baseline của t
 
 Ngày 25/12/2026, benchmark và probe CloudWatch hoàn tất qua EC2 `i-0dc324b919a49930a` với profile `LabInstanceProfile`; lệnh AWS CLI xác nhận EC2 và RDS đều `stopped` lúc 02:43:06 UTC sau lần kiểm tra cuối. RDS master password được đặt lại sau khi user cho phép; giá trị random chỉ nằm trong `/home/ec2-user/.my.cnf` trên EBS mã hóa, quyền `600`, không nằm trong repository.
 
-## Minh chứng và báo cáo
+## Worklog và minh chứng
 
-`evidence/` chứa trạng thái triển khai IaC được xác minh. Báo cáo và worklog chi tiết được lưu riêng trên máy theo yêu cầu; worklog phân bổ 9,5 giờ Khánh và 10 giờ Chiến, không được đẩy lên GitHub.
+Worklog theo ngày, vai trò, kết quả và số giờ của từng thành viên: [`worklog.md`](worklog.md).
+
+`evidence/` chứa transcript và ảnh xác minh benchmark, bảo mật, CloudWatch và trạng thái tài nguyên.

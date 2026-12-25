@@ -18,6 +18,7 @@ Repository lưu sơ đồ, mã nguồn, worklog và minh chứng theo tiến đ�
 ## Tuần 3
 
 - [Tổng quan, checklist và kết quả xác minh](week3/README.md)
+- [Worklog tuần 3](week3/worklog.md)
 - [CloudFormation dashboard](week3/cloudformation/README.md)
 - [SQL và cấu hình tuần 3](week3/rds/)
 - [Minh chứng benchmark, bảo mật và CloudWatch](week3/evidence/README.md)
