@@ -1,7 +1,7 @@
 # Kiểm tra truy vấn category/date trên AWS
 
 Ngày kiểm tra: 27/12/2026
-Thời điểm xác nhận dừng: `2026-12-27T05:47:03Z`
+Thời điểm xác nhận dừng qua ảnh Console/CloudShell: `2026-12-27T05:56:39Z`
 Account ID: `637423272984`
 Region: `us-east-1`
 Nguồn kiểm tra: AWS Console, EC2 Instance Connect và Session Manager.
@@ -61,6 +61,10 @@ Sau thay đổi, `SHOW INDEX FROM bench_records` liệt kê index mới. Chạy 
 
 ## Dọn tài nguyên
 
-Sau khi kiểm tra, AWS CLI đã gửi yêu cầu dừng RDS `database-1` và EC2 `i-0dc324b919a49930a`. Lúc `2026-12-27T05:47:03Z`, AWS CLI xác nhận cả hai đã ở trạng thái `stopped`.
+Sau khi kiểm tra, AWS CLI đã gửi yêu cầu dừng RDS `database-1` và EC2 `i-0dc324b919a49930a`. Lúc `2026-12-27T05:56:39Z`, AWS CLI xác nhận cả hai đã ở trạng thái `stopped`.
 
-Tài liệu này là bản ghi bằng chữ về các lệnh và đầu ra đã quan sát. Ảnh chụp AWS Console/CloudShell chưa được lưu vào repository, nên cần bổ sung trước khi nộp bộ minh chứng.
+## Ảnh minh chứng AWS Console/CloudShell
+
+![AWS Console and CloudShell showing the RDS and EC2 stopped states](aws-status-2026-12-27.png)
+
+Ảnh được chụp bằng Chrome DevTools và hiển thị Account ID, Region, trạng thái RDS trong Console cùng đầu ra CloudShell xác nhận RDS và EC2 đều `stopped`.
