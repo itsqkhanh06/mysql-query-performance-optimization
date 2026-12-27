@@ -6,9 +6,9 @@ Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các 
 
 Nhóm đã mở lại môi trường AWS Academy ở `us-east-1`, xác nhận RDS MySQL hoạt động, kết nối từ EC2 qua Session Manager và kiểm tra bảng `query_perf.bench_records` có 1.000.000 dòng. Tài khoản và dữ liệu đăng nhập không được ghi vào tài liệu.
 
-Với truy vấn lọc `category_id=120` trong năm 2024 và nhóm theo `status`, `EXPLAIN ANALYZE` ban đầu đọc toàn bảng 1.000.000 dòng, thời gian thực thi khoảng 346 ms. Sau khi thêm index `(category_id, created_at, status, amount)`, truy vấn dùng covering index range scan, đọc 1.000 dòng và chạy khoảng 6,17 ms. Đây là một lần đo ở mỗi trạng thái, nên cần đo lặp lại trước khi dùng làm kết quả cuối.
+Với truy vấn lọc `category_id=120` trong năm 2024 và nhóm theo `status`, lần đo baseline mới dùng `IGNORE INDEX` để buộc table scan 1.000.000 dòng, khoảng 355 ms. Khi chạy lại với index `(category_id, created_at, status, amount)`, truy vấn dùng covering index range scan, đọc 1.000 dòng và mất khoảng 0,90 ms. Đây là một lần đo ở mỗi trạng thái, cần lặp lại và xác nhận output trước khi chốt số liệu cuối. Ảnh: [trước index](evidence/quytchin-q2-before-index-2026-12-27.png), [sau index](evidence/quytchin-q2-after-index-2026-12-27.png).
 
-Sau khi kiểm tra, nhóm gửi lệnh dừng RDS và EC2. AWS CLI xác nhận cả hai ở trạng thái `stopped` lúc `2026-12-27T05:47:03Z`. Chi tiết lệnh và kết quả được lưu tại [minh chứng kiểm tra AWS ngày 27/12](evidence/day1-aws-query-check.md). Ảnh chụp AWS chưa được lưu vào repository.
+Sau khi kiểm tra, nhóm gửi lệnh dừng RDS và EC2. AWS CLI trả trạng thái `stopping` cho cả hai; chưa xác nhận được trạng thái cuối `stopped` trong lần chạy lại này. Chi tiết benchmark và ảnh được lưu tại [minh chứng kiểm tra AWS ngày 27/12](evidence/day1-aws-query-check.md).
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
@@ -17,7 +17,7 @@ Sau khi kiểm tra, nhóm gửi lệnh dừng RDS và EC2. AWS CLI xác nhận c
 | Tổng số truy vấn có kết quả trước/sau | 2/10, tính cả truy vấn tuần 3; còn thiếu 8 truy vấn |
 | CloudWatch, TLS, security group và tags | Có minh chứng tuần 3; chưa kiểm tra lại toàn bộ luồng end-to-end trong tuần 4 |
 | Sysbench hoặc workload tương đương | Chưa chạy lại trong phiên tuần 4 |
-| Chi phí cuối kỳ và dọn tài nguyên | RDS và EC2 đã `stopped`; chưa chốt chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | Đã gửi lệnh dừng sau benchmark, trạng thái CLI mới nhất là `stopping`; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 

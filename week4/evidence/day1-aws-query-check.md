@@ -1,7 +1,7 @@
 # Kiểm tra truy vấn category/date trên AWS
 
 Ngày kiểm tra: 27/12/2026
-Thời điểm xác nhận dừng qua ảnh Console/CloudShell: `2026-12-27T05:56:39Z`
+Lần chạy lại benchmark: `2026-12-27T06:16:49Z` trước index và `2026-12-27T06:19:58Z` sau index.
 Account ID: `637423272984`
 Region: `us-east-1`
 Nguồn kiểm tra: AWS Console, EC2 Instance Connect và Session Manager.
@@ -39,32 +39,26 @@ mysql --defaults-extra-file=/home/ec2-user/.my.cnf \
 
 ## Kết quả quan sát
 
-### Trước khi thêm index
+### Baseline không dùng index
 
+- Vì index Q2 đã tồn tại, baseline được chạy với `IGNORE INDEX (idx_bench_category_created_status_amount)` để tránh xóa index khỏi RDS.
 - Kế hoạch thực thi đọc toàn bảng `bench_records`, khoảng `1e+6` dòng.
 - Có 1.000 dòng thỏa điều kiện.
-- `EXPLAIN ANALYZE` báo thời gian khoảng `346 ms` trong lần chạy này.
+- `EXPLAIN ANALYZE` báo thời gian khoảng `355 ms` trong lần chạy này.
+- Ảnh: [baseline không dùng index](quytchin-q2-before-index-2026-12-27.png).
 
-### Thay đổi và kiểm tra sau đó
+### Sau khi dùng index
 
-Đã chạy:
+Chạy lại cùng truy vấn không ép bỏ index. `EXPLAIN ANALYZE` cho thấy covering index range scan dùng `idx_bench_category_created_status_amount`, đọc 1.000 dòng, tổng thời gian khoảng `0.90 ms` trong lần chạy lúc `06:19:58Z`. Ảnh: [kết quả sau index](quytchin-q2-after-index-2026-12-27.png).
 
-```sql
-ALTER TABLE bench_records
-ADD INDEX idx_bench_category_created_status_amount
-  (category_id, created_at, status, amount);
-```
-
-Sau thay đổi, `SHOW INDEX FROM bench_records` liệt kê index mới. Chạy lại cùng `EXPLAIN ANALYZE` cho thấy covering index range scan dùng `idx_bench_category_created_status_amount`, đọc 1.000 dòng và mất khoảng `6.17 ms` trong lần chạy này.
-
-Đây là phép đo một lần ở mỗi trạng thái, không phải median. Cần chạy lặp và kiểm tra kết quả trả về trước khi đưa số liệu cuối vào báo cáo.
+Đây là một lần đo mới ở mỗi trạng thái, không phải median. So sánh lần chạy này cho thấy khoảng 395 lần nhanh hơn, nhưng cần chạy lặp trong điều kiện ổn định và xác nhận kết quả `SELECT` trước khi chốt số liệu báo cáo.
 
 ## Dọn tài nguyên
 
-Sau khi kiểm tra, AWS CLI đã gửi yêu cầu dừng RDS `database-1` và EC2 `i-0dc324b919a49930a`. Lúc `2026-12-27T05:56:39Z`, AWS CLI xác nhận cả hai đã ở trạng thái `stopped`.
+Sau khi chụp ảnh, AWS CLI gửi yêu cầu dừng RDS `database-1` và EC2 `i-0dc324b919a49930a`. CLI trả trạng thái `stopping` cho cả hai. Chưa ghi nhận xác nhận cuối cùng `stopped` trong lần chạy lại này.
 
 ## Ảnh minh chứng AWS Console/CloudShell
 
-![AWS Console and CloudShell showing the RDS and EC2 stopped states](aws-status-2026-12-27.png)
+![AWS Console and CloudShell showing the latest AWS resource status](aws-status-2026-12-27.png)
 
-Ảnh được chụp bằng Chrome DevTools và hiển thị Account ID, Region, trạng thái RDS trong Console cùng đầu ra CloudShell xác nhận RDS và EC2 đều `stopped`.
+Ảnh trạng thái dừng trước đó được giữ riêng. Hai ảnh benchmark ở trên được chụp bằng Chrome DevTools, giữ nguyên đầu ra AWS Console/CloudShell và hiển thị Account ID cùng Region.
