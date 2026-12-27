@@ -25,4 +25,7 @@ Repository lưu sơ đồ, mã nguồn, worklog và minh chứng theo tiến đ�
 
 ## Tuần 4
 
-Thêm mã nguồn và minh chứng của tuần này tại thư mục `week4/` sau khi triển khai.
+- [Checklist, kiểm kê đầu ngày và tiến độ](week4/README.md)
+- [Kiểm kê truy vấn và kết quả benchmark](week4/query-inventory.md)
+- [SQL kiểm tra trước/sau tối ưu](week4/rds/)
+- [Minh chứng kiểm tra AWS ngày 27/12](week4/evidence/day1-aws-query-check.md)
