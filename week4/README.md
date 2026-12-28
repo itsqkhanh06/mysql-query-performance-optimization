@@ -2,22 +2,23 @@
 
 Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các phép đo truy vấn, rà chi phí và dọn tài nguyên. Sau đó nhóm chốt báo cáo, sơ đồ, minh chứng và video demo tối đa 10 phút.
 
-## Tiến độ đến ngày 27/12/2026
+## Tiến độ đến ngày 28/12/2026
 
 Nhóm đã mở lại môi trường AWS Academy ở `us-east-1`, xác nhận RDS MySQL hoạt động, kết nối từ EC2 qua Session Manager và kiểm tra bảng `query_perf.bench_records` có 1.000.000 dòng. Tài khoản và dữ liệu đăng nhập không được ghi vào tài liệu.
 
-Với truy vấn lọc `category_id=120` trong năm 2024 và nhóm theo `status`, lần đo baseline mới dùng `IGNORE INDEX` để buộc table scan 1.000.000 dòng, khoảng 355 ms. Khi chạy lại với index `(category_id, created_at, status, amount)`, truy vấn dùng covering index range scan, đọc 1.000 dòng và mất khoảng 0,90 ms. Đây là một lần đo ở mỗi trạng thái, cần lặp lại và xác nhận output trước khi chốt số liệu cuối. Ảnh: [trước index](evidence/quytchin-q2-before-index-2026-12-27.png), [sau index](evidence/quytchin-q2-after-index-2026-12-27.png).
+Với truy vấn lọc `category_id=120` trong năm 2024 và nhóm theo `status`, lần đo ngày 27/12 là khoảng 355 ms khi table scan 1.000.000 dòng và 0,90 ms khi dùng covering index range scan đọc 1.000 dòng. Ngày 28/12, lượt đo đầu là 544 ms và 5,68 ms, lượt đo lặp là 346 ms và 14,6 ms. Hai SELECT chạy thường với và không dùng index trả cùng kết quả (`status=0`, `SUM(amount)=496200.00`). Đây là các mẫu đơn lẻ, chưa phải median. Ảnh: [trước index](evidence/quytchin-q2-before-index-2026-12-27.png), [sau index ngày 27/12](evidence/quytchin-q2-after-index-2026-12-27.png), [sau index ngày 28/12](evidence/quytchin-q2-after-index-2026-12-28.png).
 
-Sau khi kiểm tra, nhóm gửi lệnh dừng RDS và EC2. AWS CLI trả trạng thái `stopping` cho cả hai; chưa xác nhận được trạng thái cuối `stopped` trong lần chạy lại này. Chi tiết benchmark và ảnh được lưu tại [minh chứng kiểm tra AWS ngày 27/12](evidence/day1-aws-query-check.md).
+Sau khi kiểm tra, nhóm gửi lệnh dừng RDS và EC2. Output AWS CLI lúc gửi lệnh ghi EC2 chuyển `running` sang `stopping` và RDS báo `stopping`. Sau đó AWS Console xác nhận EC2 `Stopped` và RDS `Stopped temporarily`. Xem [ảnh transcript dọn tài nguyên](evidence/khanh-aws-cleanup-2026-12-28.png) và [ảnh Console/CloudShell](evidence/khanh-rds-stopping-2026-12-28.png). Chi tiết benchmark ngày 27/12 được lưu tại [minh chứng kiểm tra AWS](evidence/day1-aws-query-check.md).
+Ngày 28/12, nhóm xác nhận lại EC2/RDS qua AWS CLI, kiểm tra SG, CloudWatch Logs và kết nối TLS từ EC2. RDS có 1.000.000 dòng trong `query_perf.bench_records`. Q2 đã chạy lặp thêm một lượt và đối chiếu SELECT cho kết quả khớp, nhưng mới có các mẫu đơn lẻ, chưa chốt median. EC2 không có `sysbench`, nên chưa đo concurrency/throughput bằng công cụ này. Chi tiết nằm tại [kiểm tra môi trường của Khánh](evidence/khanh-aws-environment-2026-12-28.md) và [baseline của Chiến](evidence/quytchin-baseline-2026-12-28.md).
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Kiểm tra RDS, EC2 và dữ liệu | Đã xác nhận trong phiên AWS ngày 27/12 |
-| Truy vấn category/date | Đã đo trước/sau và thêm index; cần lặp lại phép đo để lấy số liệu ổn định |
+| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Đã xác nhận lại ngày 28/12 |
+| Truy vấn category/date | Có lần đo lặp và xác nhận SELECT output khớp; chưa tính median |
 | Tổng số truy vấn có kết quả trước/sau | 2/10, tính cả truy vấn tuần 3; còn thiếu 8 truy vấn |
 | CloudWatch, TLS, security group và tags | Có minh chứng tuần 3; chưa kiểm tra lại toàn bộ luồng end-to-end trong tuần 4 |
-| Sysbench hoặc workload tương đương | Chưa chạy lại trong phiên tuần 4 |
-| Chi phí cuối kỳ và dọn tài nguyên | Đã gửi lệnh dừng sau benchmark, trạng thái CLI mới nhất là `stopping`; chưa chốt chi phí cuối kỳ |
+| Sysbench hoặc workload tương đương | Sysbench không có trên EC2; cần chọn công cụ sẵn có/workload SQL tương đương |
+| Chi phí cuối kỳ và dọn tài nguyên | AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
@@ -31,7 +32,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Có 2/10 truy vấn; còn thiếu 8 |
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng ngày 27/12; workload chưa chạy lại |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Có minh chứng tuần 3; chưa kiểm tra lại end-to-end tuần 4 |
-| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | RDS và EC2 đã `stopped`; chưa chốt chi phí cuối kỳ |
+| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ, demo | Báo cáo hoàn thiện theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Chưa làm trong tuần 4 |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
 
