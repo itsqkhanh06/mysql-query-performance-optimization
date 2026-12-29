@@ -2,17 +2,17 @@
 
 ## Cách ghi nhận
 
-Mỗi dòng được tính là đã benchmark khi có truy vấn xác định, kế hoạch thực thi trước và sau, phép đo trên cùng dữ liệu và xác nhận kết quả đầu ra. Thời gian hiện tại dưới đây là số đọc từ một lần chạy `EXPLAIN ANALYZE`, dùng để kiểm tra hướng tối ưu. Cần lặp lại phép đo trước khi chốt báo cáo.
+Mỗi dòng được tính là đã benchmark khi có truy vấn xác định, kế hoạch thực thi trước và sau, phép đo trên cùng dữ liệu và xác nhận kết quả đầu ra. Q1 có median từ 5 lần đo ở tuần 3. Q2 được đo 5 lần mỗi phía ngày 29/12/2026. Các truy vấn còn lại chưa có số liệu.
 
 ## Kết quả
 
 | Mã | Truy vấn | Trước tối ưu | Sau tối ưu | Kết luận |
 |---|---|---|---|---|
 | Q1 | Lọc theo `account_id`, khoảng `created_at`, nhóm theo `status` | Tuần 3: table scan khoảng 1.000.000 dòng, median 357 ms trong 5 lần đo | Covering index `idx_bench_account_created_status_amount`, median 16,2 ms trong 5 lần đo | Đã đo lặp lại, giảm 95,46%, khoảng 22,04 lần nhanh hơn |
-| Q2 | `category_id=120`, ngày trong năm 2024, nhóm theo `status` | Ngày 27/12: table scan 1.000.000 dòng, khoảng 355 ms. Ngày 28/12: 544 ms lần đầu, 346 ms lần lặp | Ngày 27/12: covering index range scan 1.000 dòng, khoảng 0,90 ms. Ngày 28/12: 5,68 ms lần đầu, 14,6 ms lần lặp | Kế hoạch đọc giảm từ table scan sang covering range scan; hai phép chạy SELECT thường cho kết quả khớp (`status=0`, `SUM(amount)=496200.00`); số đo chưa phải median |
+| Q2 | `category_id=120`, ngày trong năm 2024, nhóm theo `status` | Ngày 29/12: 5 lần `EXPLAIN ANALYZE`, table scan 1.000.000 dòng; median tổng thời gian 371 ms | Ngày 29/12: 5 lần `EXPLAIN ANALYZE`, covering index range scan 1.000 dòng; median tổng thời gian 0,915 ms | Hai SELECT có và không dùng index trả cùng kết quả (`status=0`, `SUM(amount)=496200.00`). Median giảm 99,75%, khoảng 405,5 lần nhanh hơn |
 | Q3–Q10 | Chưa chạy | — | — | Còn 8 truy vấn để đạt tối thiểu 10 |
 
-Q2 dùng index `(category_id, created_at, status, amount)`. Minh chứng và giới hạn đo ngày 28/12 nằm tại [baseline của Chiến](evidence/quytchin-baseline-2026-12-28.md).
+Q2 dùng index `(category_id, created_at, status, amount)`. Số liệu 5 lần đo và kiểm tra kết quả ngày 29/12 nằm tại [benchmark của Chiến](evidence/quytchin-q2-benchmark-2026-12-29.md), ảnh kết quả ở [CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png). Baseline và các lượt mẫu ngày 28/12 được giữ tại [ghi chú baseline của Chiến](evidence/quytchin-baseline-2026-12-28.md).
 
 ## Các bước còn lại
 
