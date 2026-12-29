@@ -23,7 +23,7 @@ Thời gian trong bảng là median thời gian iterator gốc do `EXPLAIN ANALY
 
 ## Minh chứng Q3–Q10
 
-Q3–Q10 chạy qua SSM Run Command từ EC2 đến RDS, dùng kết nối TLS và cùng bảng `query_perf.bench_records` có 1.000.000 dòng. Mỗi câu chạy năm lần mỗi phía. Transcript lưu các mẫu, median, dòng scan của `EXPLAIN ANALYZE` và output đối chiếu tại [minh chứng benchmark Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md), ảnh CloudShell có account, region, UTC time và kết quả tại [ảnh benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-29.png). Script tái chạy nằm ở [benchmark-q3-q10.sh](rds/benchmark-q3-q10.sh).
+Q3–Q10 chạy qua SSM Run Command từ EC2 đến RDS, dùng kết nối TLS và cùng bảng `query_perf.bench_records` có 1.000.000 dòng. Mỗi câu chạy năm lần mỗi phía. Transcript lưu các mẫu, median, dòng scan của `EXPLAIN ANALYZE` và output đối chiếu tại [minh chứng benchmark Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md). Ảnh CloudShell tổng thể có account, region, UTC time và kết quả tại [ảnh benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-29.png); ảnh đầu ra được tách nhóm tại [Q3–Q6](evidence/quytchin-q3-q6-cloudshell-2026-12-29.png) và [Q7–Q10](evidence/quytchin-q7-q10-cloudshell-2026-12-29.png). Script tái chạy nằm ở [benchmark-q3-q10.sh](rds/benchmark-q3-q10.sh).
 
 Q2 có transcript tại [benchmark Q2](evidence/quytchin-q2-benchmark-2026-12-29.md) và [ảnh CloudShell Q2](evidence/quytchin-q2-benchmark-2026-12-29.png). Q1 có [transcript tuần 3](../week3/evidence/query-benchmark.txt).
 
