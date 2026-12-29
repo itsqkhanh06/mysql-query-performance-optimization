@@ -8,6 +8,7 @@
 - SSM Command ID: `4921e3bf-8ede-4607-8f7d-278752540511`; trạng thái: `Success`.
 - Mỗi phía của từng truy vấn chạy `EXPLAIN ANALYZE` năm lần. Baseline dùng `IGNORE INDEX` trên hai index account/category hiện có; lượt tối ưu dùng `FORCE INDEX` trên index tương ứng. Median lấy từ năm thời gian iterator gốc.
 - Lượt kiểm tra cuối được ghi lúc `2026-12-29 11:43:57 UTC`. Ảnh CloudShell giữ account ID, region, UTC time và output: [quytchin-q3-q10-benchmark-2026-12-29.png](quytchin-q3-q10-benchmark-2026-12-29.png).
+- Ảnh rà lại output CloudShell đã lưu cho Q3–Q6: [quytchin-q3-q6-cloudshell-2026-12-29.png](quytchin-q3-q6-cloudshell-2026-12-29.png). Ảnh này truy xuất kết quả SSM đã hoàn tất, không chạy lại benchmark.
 
 ## Kết quả
 
