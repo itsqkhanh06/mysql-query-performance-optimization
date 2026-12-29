@@ -22,7 +22,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Dashboard/log group tồn tại; stack `CREATE_COMPLETE`; 0 alarm và template không tạo alarm; tags `Project`/`Owner` trên stack và RDS; IAM/SG/RDS monitoring settings có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Sysbench không có trên EC2; cần chọn công cụ sẵn có/workload SQL tương đương |
-| Chi phí cuối kỳ và dọn tài nguyên | AWS CLI xác nhận EC2 và RDS `stopped` lúc 08:12:01 UTC; chưa chốt chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | AWS CLI xác nhận RDS và EC2 `stopped` lúc 11:53:35 UTC ngày 29/12; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
@@ -59,7 +59,7 @@ Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp x�
 - Không ghép ảnh, sửa chữ/số hoặc che trạng thái AWS. Nếu cần account ID, region, thời gian thì giữ trong vùng AWS hoặc bổ sung transcript CLI.
 - Mỗi ảnh/transcript phải được liên kết từ báo cáo hoặc danh mục evidence và mô tả cụ thể điều nó xác minh.
 - Phân biệt kết quả cũ với kết quả tuần 4; không dùng ảnh ngày 25/12 để khẳng định trạng thái ngày 27/12.
-- Minh chứng ngày 29/12: [benchmark Q2 CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [benchmark Q3–Q10 CloudShell](evidence/quytchin-q3-q10-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [rà soát alarm, tags, stack và log group](evidence/khanh-cloudwatch-audit-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [AWS CLI cleanup](evidence/khanh-cleanup-2026-12-29.png).
+- Minh chứng ngày 29/12: [benchmark Q2 CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [benchmark Q3–Q10 CloudShell](evidence/quytchin-q3-q10-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [rà soát alarm, tags, stack và log group](evidence/khanh-cloudwatch-audit-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [xác minh RDS/EC2 đã stopped lúc 11:53:35 UTC](evidence/khanh-final-aws-cleanup-2026-12-29.png).
 
 ## Ghi nhận công cụ hỗ trợ
 
