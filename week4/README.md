@@ -18,7 +18,7 @@ Ngày 29/12, Q2 được chạy 5 lần mỗi phía bằng `EXPLAIN ANALYZE`. Ta
 | Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Đã xác nhận lại ngày 28/12 |
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 2/10, tính cả truy vấn tuần 3; còn thiếu 8 truy vấn |
-| CloudWatch, TLS, security group và tags | Dashboard, metric và slow-query event được xác nhận ngày 29/12; TLS, SG và tags chưa được kiểm tra lại toàn bộ trong phiên này |
+| CloudWatch, IAM, security group, monitoring | Dashboard, metric/log, LabInstanceProfile, RDS non-public, MonitoringInterval=0, PI off và inbound SG được xác nhận ngày 29/12; TLS và tags chưa kiểm tra lại hôm nay |
 | Sysbench hoặc workload tương đương | Sysbench không có trên EC2; cần chọn công cụ sẵn có/workload SQL tương đương |
 | Chi phí cuối kỳ và dọn tài nguyên | AWS CLI xác nhận EC2 và RDS `stopped` lúc 08:12:01 UTC; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
@@ -57,7 +57,7 @@ Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp x�
 - Không ghép ảnh, sửa chữ/số hoặc che trạng thái AWS. Nếu cần account ID, region, thời gian thì giữ trong vùng AWS hoặc bổ sung transcript CLI.
 - Mỗi ảnh/transcript phải được liên kết từ báo cáo hoặc danh mục evidence và mô tả cụ thể điều nó xác minh.
 - Phân biệt kết quả cũ với kết quả tuần 4; không dùng ảnh ngày 25/12 để khẳng định trạng thái ngày 27/12.
-- Minh chứng ngày 29/12: [Q2 benchmark CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [AWS CLI cleanup](evidence/khanh-cleanup-2026-12-29.png).
+- Minh chứng ngày 29/12: [Q2 benchmark CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [AWS CLI cleanup](evidence/khanh-cleanup-2026-12-29.png).
 
 ## Ghi nhận công cụ hỗ trợ
 

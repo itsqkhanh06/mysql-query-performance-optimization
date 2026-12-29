@@ -8,6 +8,10 @@
 - Log group: `/aws/rds/instance/database-1/slowquery`
 - RDS: `database-1`
 
+## Rà soát quyền truy cập và cấu hình
+
+AWS CLI lúc `2026-12-29T08:14:37Z` xác nhận EC2 dùng `LabInstanceProfile`; RDS không public (`PubliclyAccessible=false`), Enhanced Monitoring tắt (`MonitoringInterval=0`) và Performance Insights tắt. Inbound TCP 3306 của SG RDS chỉ nhận từ client SG `sg-0af8a8d8d20b9dac1`, không có CIDR. SSH TCP 22 của SG admin chỉ cho phép ba địa chỉ `/32` đã cấu hình. Ảnh: [IAM profile, RDS và security groups](khanh-security-2026-12-29.png).
+
 ## Kết quả
 
 - Dashboard tải được hai widget metric: CPU utilization/active connections và read/write latency. Có dữ liệu metric RDS trong khoảng hiển thị 6 giờ.
@@ -23,4 +27,4 @@ Sau khi lấy kết quả, AWS CLI gửi lệnh dừng EC2 `i-0dc324b919a49930a`
 
 ## Phạm vi xác nhận
 
-Kết quả này xác nhận metric và slow-query log event trên dashboard. TLS, security group và tags đã có ghi nhận ngày 28/12, nhưng không được kiểm tra lại toàn bộ trong phiên ngày 29/12. Enhanced Monitoring/Performance Insights cũng không được kiểm tra lại hôm nay.
+Kết quả này xác nhận metric, slow-query log event, IAM instance profile, RDS exposure/monitoring settings và inbound security groups. TLS và resource tags chưa được kiểm tra lại trong phiên ngày 29/12.
