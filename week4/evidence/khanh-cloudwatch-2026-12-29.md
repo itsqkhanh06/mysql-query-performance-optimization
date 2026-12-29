@@ -28,3 +28,9 @@ Sau khi lấy kết quả, AWS CLI gửi lệnh dừng EC2 `i-0dc324b919a49930a`
 ## Phạm vi xác nhận
 
 Kết quả này xác nhận metric, slow-query log event, IAM instance profile, RDS exposure/monitoring settings và inbound security groups. TLS và resource tags chưa được kiểm tra lại trong phiên ngày 29/12.
+
+## Rà soát bổ sung lúc 11:29 UTC
+
+CloudShell xác nhận stack `mysql-query-performance-week3-monitoring` ở `CREATE_COMPLETE`, dashboard `mysql-query-performance-week3` và log group `/aws/rds/instance/database-1/slowquery` còn tồn tại. Lệnh liệt kê alarm trả về `0`; template `week3/cloudformation/monitoring-dashboard.yaml` chỉ tạo dashboard, không khai báo alarm. Stack và RDS `database-1` đều có tags `Project=mysql-query-performance-optimization` và `Owner=student-team`. RDS đang `rebooting` tại lần kiểm tra cuối, nên chưa coi là sẵn sàng benchmark.
+
+Ảnh transcript AWS CLI: [kiểm tra dashboard, log group, alarm, stack, tags và thời gian](khanh-cloudwatch-audit-2026-12-29.png).
