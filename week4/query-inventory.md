@@ -2,25 +2,31 @@
 
 ## Cách ghi nhận
 
-Mỗi dòng được tính là đã benchmark khi có truy vấn xác định, kế hoạch thực thi trước và sau, phép đo trên cùng dữ liệu và xác nhận kết quả đầu ra. Q1 có median từ 5 lần đo ở tuần 3. Q2 được đo 5 lần mỗi phía ngày 29/12/2026. Các truy vấn còn lại chưa có số liệu.
+Một truy vấn được tính khi có câu SQL, kế hoạch thực thi trước/sau, năm lượt đo mỗi phía trên cùng dữ liệu và xác nhận output giống nhau. Q1 được đo trong tuần 3, Q2 ngày 29/12 và Q3–Q10 ngày 29/12/2026. Phần lớn truy vấn dùng hai covering index hiện có; baseline loại trừ hai index bằng `IGNORE INDEX`, lượt tối ưu ép index phù hợp bằng `FORCE INDEX`.
 
-## Kết quả
+Thời gian trong bảng là median thời gian iterator gốc do `EXPLAIN ANALYZE` ghi nhận. Số dòng là số dòng thực tế ở scan iterator; trước tối ưu đều đọc khoảng 1.000.000 dòng. Mức cải thiện tính từ median, không phải thời gian tải đồng thời.
 
-| Mã | Truy vấn | Trước tối ưu | Sau tối ưu | Kết luận |
-|---|---|---|---|---|
-| Q1 | Lọc theo `account_id`, khoảng `created_at`, nhóm theo `status` | Tuần 3: table scan khoảng 1.000.000 dòng, median 357 ms trong 5 lần đo | Covering index `idx_bench_account_created_status_amount`, median 16,2 ms trong 5 lần đo | Đã đo lặp lại, giảm 95,46%, khoảng 22,04 lần nhanh hơn |
-| Q2 | `category_id=120`, ngày trong năm 2024, nhóm theo `status` | Ngày 29/12: 5 lần `EXPLAIN ANALYZE`, table scan 1.000.000 dòng; median tổng thời gian 371 ms | Ngày 29/12: 5 lần `EXPLAIN ANALYZE`, covering index range scan 1.000 dòng; median tổng thời gian 0,915 ms | Hai SELECT có và không dùng index trả cùng kết quả (`status=0`, `SUM(amount)=496200.00`). Median giảm 99,75%, khoảng 405,5 lần nhanh hơn |
-| Q3–Q10 | Chưa chạy | — | — | Còn 8 truy vấn để đạt tối thiểu 10 |
+## Bảng trước/sau
 
-Q2 dùng index `(category_id, created_at, status, amount)`. Số liệu 5 lần đo và kiểm tra kết quả ngày 29/12 nằm tại [benchmark của Chiến](evidence/quytchin-q2-benchmark-2026-12-29.md), ảnh kết quả ở [CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png). Baseline và các lượt mẫu ngày 28/12 được giữ tại [ghi chú baseline của Chiến](evidence/quytchin-baseline-2026-12-28.md).
+| Mã | Truy vấn | Phương pháp tối ưu | EXPLAIN trước → sau | Median trước → sau | Mức cải thiện | Kiểm tra tính đúng |
+|---|---|---|---|---|---|---|
+| Q1 | Lọc `account_id` và khoảng `created_at`, nhóm theo `status` | Index `idx_bench_account_created_status_amount` | Table scan ~1.000.000 dòng → covering index range scan 20.001 dòng | 357 ms → 16,2 ms, 5 lần mỗi phía | Giảm 95,46%, nhanh hơn 22,04 lần | Năm nhóm `status`, `count` và `SUM(amount)` trùng nhau; [transcript tuần 3](../week3/evidence/query-benchmark.txt) |
+| Q2 | Lọc `category_id=120` trong năm 2024, nhóm theo `status` | Index `idx_bench_category_created_status_amount`; `IGNORE INDEX` so với `FORCE INDEX` | Table scan ~1.000.000 dòng → covering index range scan 1.000 dòng | 371 ms → 0,915 ms, 5 lần mỗi phía | Giảm 99,75%, nhanh hơn 405,5 lần | Cùng output `status=0`, `SUM(amount)=496200.00`; [benchmark Q2](evidence/quytchin-q2-benchmark-2026-12-29.md) |
+| Q3 | `account_id=120000`, ngày 1–13/1, nhóm status, count và sum | `idx_bench_account_created_status_amount` | Table scan 1.000.000 → covering index range scan 1 dòng | 349 ms → 0,0895 ms, 5 lần mỗi phía | Giảm 99,974%, nhanh hơn 3.899 lần | Output baseline và index trùng, `RESULT_MATCH Q3` |
+| Q4 | `account_id` 210000–229999, ngày 1–13/1, nhóm status, count và sum | `idx_bench_account_created_status_amount` | Table scan 1.000.000 → covering index range scan 20.000 dòng | 356 ms → 16,2 ms, 5 lần mỗi phía | Giảm 95,45%, nhanh hơn 21,98 lần | Năm nhóm status và count/sum trùng, `RESULT_MATCH Q4` |
+| Q5 | `category_id=120`, ngày 1–13/1, count và sum | `idx_bench_category_created_status_amount` | Table scan 1.000.000 → covering index range scan 1.000 dòng | 277 ms → 0,538 ms, 5 lần mỗi phía | Giảm 99,81%, nhanh hơn 514,9 lần | `count=1000`, `sum=496200.00` ở cả hai cách chạy, `RESULT_MATCH Q5` |
+| Q6 | `category_id` 110–119, ngày 1–13/1, nhóm theo category, count và sum | `idx_bench_category_created_status_amount` | Table scan 1.000.000 → covering index range scan 10.000 dòng | 310 ms → 5,06 ms, 5 lần mỗi phía | Giảm 98,37%, nhanh hơn 61,3 lần | Mười nhóm category, count/sum trùng, `RESULT_MATCH Q6` |
+| Q7 | `category_id=100`, ngày 1–5/1, nhóm status, count và sum | `idx_bench_category_created_status_amount` | Table scan 1.000.000 → covering index range scan 346 dòng | 345 ms → 0,38 ms, 5 lần mỗi phía | Giảm 99,89%, nhanh hơn 907,9 lần | Nhóm status, count/sum trùng, `RESULT_MATCH Q7` |
+| Q8 | `account_id` 400000–409999, ngày 1–13/1, nhóm status, count và average | `idx_bench_account_created_status_amount` | Table scan 1.000.000 → covering index range scan 10.000 dòng | 353 ms → 8,19 ms, 5 lần mỗi phía | Giảm 97,68%, nhanh hơn 43,1 lần | Năm nhóm status, count/average trùng, `RESULT_MATCH Q8` |
+| Q9 | `category_id=999`, ngày 5–10/1, nhóm status, count và sum | `idx_bench_category_created_status_amount` | Table scan 1.000.000 → covering index range scan 432 dòng | 348 ms → 0,447 ms, 5 lần mỗi phía | Giảm 99,87%, nhanh hơn 778,5 lần | Nhóm status, count/sum trùng, `RESULT_MATCH Q9` |
+| Q10 | `account_id` 500000–509999, `status=2`, ngày 1–13/1, count và sum | `idx_bench_account_created_status_amount` | Table scan 1.000.000 → covering index range scan 10.000 dòng | 337 ms → 4,62 ms, 5 lần mỗi phía | Giảm 98,63%, nhanh hơn 72,9 lần | `status=2`, count/sum trùng, `RESULT_MATCH Q10` |
 
-## Các bước còn lại
+## Minh chứng Q3–Q10
 
-1. Chọn thêm tám truy vấn phù hợp với workload và các cột trong bảng `bench_records`.
-2. Với từng truy vấn, lưu câu lệnh, `EXPLAIN`/`EXPLAIN ANALYZE`, số dòng đọc, thời gian và kiểm tra kết quả trước/sau.
-3. Lặp cùng cách đo để tính median. Giữ nguyên dữ liệu, cấu hình và điều kiện lọc khi so sánh.
-4. Chỉ thêm index khi kế hoạch thực thi cho thấy phù hợp. Kiểm tra index trùng lặp và ghi nhận chi phí lưu trữ cũng như ảnh hưởng tới ghi dữ liệu.
-5. Cập nhật trạng thái hoàn thành dựa trên minh chứng đã lưu, không tính kế hoạch dự kiến là kết quả.
+Q3–Q10 chạy qua SSM Run Command từ EC2 đến RDS, dùng kết nối TLS và cùng bảng `query_perf.bench_records` có 1.000.000 dòng. Mỗi câu chạy năm lần mỗi phía. Transcript lưu các mẫu, median, dòng scan của `EXPLAIN ANALYZE` và output đối chiếu tại [minh chứng benchmark Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md), ảnh CloudShell có account, region, UTC time và kết quả tại [ảnh benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-29.png). Script tái chạy nằm ở [benchmark-q3-q10.sh](rds/benchmark-q3-q10.sh).
 
-Tính đến lần cập nhật này có 2/10 truy vấn với phép đo trước/sau; yêu cầu tối thiểu 10 truy vấn chưa hoàn thành. Chưa có phép đo concurrency/throughput vì `sysbench` không cài sẵn.
+Q2 có transcript tại [benchmark Q2](evidence/quytchin-q2-benchmark-2026-12-29.md) và [ảnh CloudShell Q2](evidence/quytchin-q2-benchmark-2026-12-29.png). Q1 có [transcript tuần 3](../week3/evidence/query-benchmark.txt).
 
+## Kết luận
+
+Đã có kết quả trước/sau cho **10/10 truy vấn**: Q1–Q2 có minh chứng từ các lượt trước, Q3–Q10 hoàn tất ngày 29/12/2026. Cả tám truy vấn mới có năm mẫu mỗi phía và output baseline/index khớp. Đây là phép đo tuần tự trên RDS `db.t3.micro`; chưa phải kiểm thử throughput hoặc concurrency bằng sysbench.

@@ -13,11 +13,13 @@ Ngày 28/12, nhóm xác nhận lại EC2/RDS qua AWS CLI, kiểm tra SG, CloudWa
 
 Ngày 29/12, Q2 được chạy 5 lần mỗi phía bằng `EXPLAIN ANALYZE`. Table scan trước tối ưu có median 371 ms và đọc 1.000.000 dòng; covering index range scan có median 0,915 ms và đọc 1.000 dòng. Hai SELECT có và không ép index trả cùng kết quả. Chênh lệch median là 99,75%, tương đương khoảng 405,5 lần. Nhóm cũng kiểm tra dashboard CloudWatch: hai biểu đồ metric RDS có dữ liệu và Logs Insights hiển thị probe `SELECT SLEEP(2)` lúc 08:03:13 UTC với thời gian truy vấn 2,002410 giây. Rà soát bổ sung lúc 11:29 UTC xác nhận stack `CREATE_COMPLETE`, dashboard và slow-query log group tồn tại, stack/RDS có tags `Project` và `Owner`, hiện không có alarm và template không tạo alarm. Chi tiết ở [benchmark Q2 ngày 29/12](evidence/quytchin-q2-benchmark-2026-12-29.md) và [kiểm tra CloudWatch của Khánh](evidence/khanh-cloudwatch-2026-12-29.md).
 
+Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía bằng `EXPLAIN ANALYZE`. Baseline đọc khoảng 1.000.000 dòng; sau tối ưu, các covering index account/category đọc từ 1 đến 20.000 dòng tùy truy vấn. Cả tám cặp output đều khớp. Bảng có đủ câu truy vấn, index, kế hoạch, median, mức cải thiện và đối chiếu tại [query-inventory.md](query-inventory.md); samples và transcript đầy đủ tại [benchmark Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md), ảnh CloudShell tại [minh chứng Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.png). Tổng số truy vấn có kết quả trước/sau hiện là 10/10, gồm Q1 từ tuần 3, Q2 và Q3–Q10.
+
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
 | Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Đã xác nhận lại ngày 28/12 |
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
-| Tổng số truy vấn có kết quả trước/sau | 2/10, tính cả truy vấn tuần 3; còn thiếu 8 truy vấn |
+| Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Dashboard/log group tồn tại; stack `CREATE_COMPLETE`; 0 alarm và template không tạo alarm; tags `Project`/`Owner` trên stack và RDS; IAM/SG/RDS monitoring settings có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Sysbench không có trên EC2; cần chọn công cụ sẵn có/workload SQL tương đương |
 | Chi phí cuối kỳ và dọn tài nguyên | AWS CLI xác nhận EC2 và RDS `stopped` lúc 08:12:01 UTC; chưa chốt chi phí cuối kỳ |
@@ -31,7 +33,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | Hạng mục | Điều kiện hoàn tất | Bằng chứng cần có | Trạng thái |
 |---|---|---|---|
 | Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Chưa hoàn tất trong tuần 4 |
-| Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Có 2/10 truy vấn; còn thiếu 8 |
+| Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng ngày 27/12; workload chưa chạy lại |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Có minh chứng tuần 3; chưa kiểm tra lại end-to-end tuần 4 |
 | Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`; chưa chốt chi phí cuối kỳ |
@@ -44,7 +46,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 |---|---|---|---|
 | 27/12 | Rà IaC, tags, network và giới hạn Learner Lab | Kiểm tra schema, row count, workload, danh sách truy vấn và khoảng trống | Kiểm kê ban đầu; không tự ghi giờ worklog nếu chưa có số giờ thực tế |
 | 28/12 | Kiểm tra EC2/RDS, TLS, security group và log path | Chạy baseline workload, xác nhận dữ liệu và thử sysbench | Baseline, trạng thái môi trường và giới hạn |
-| 29/12 | Rà CloudWatch dashboard/log group, alarm nếu phù hợp phạm vi lab, template và tags | Tối ưu và đo đủ 10 truy vấn; so EXPLAIN, thời gian và tính đúng trước/sau | Bảng trước/sau gồm truy vấn, phương pháp, EXPLAIN, thời gian, mức cải thiện và kiểm tra tính đúng; hiện có 2/10 truy vấn |
+| 29/12 | Rà CloudWatch dashboard/log group, alarm nếu phù hợp phạm vi lab, template và tags | Đo Q2–Q10, so EXPLAIN, thời gian và tính đúng trước/sau | Bảng đủ Q1–Q10, có index/phương pháp, EXPLAIN, median, mức cải thiện và kiểm tra output; hoàn tất 10/10 |
 | 30/12 | Phối hợp chạy kiểm thử tích hợp AWS, xử lý cấu hình | Chạy lại workload, đối chiếu slow log/EXPLAIN | Bằng chứng E2E và lỗi đã xử lý |
 | 31/12 | Rà chi phí và tài nguyên, thu bằng chứng trước cleanup | Hoàn thiện nội dung kỹ thuật và kịch bản demo | Chi phí/trạng thái dọn dẹp và video ≤10 phút |
 | 01/01 | Rà IaC, sơ đồ, README và Git | Rà báo cáo, worklog, kết quả và video | Gói bàn giao cuối, mỗi commit/push theo đúng tài khoản người phụ trách |
@@ -57,7 +59,7 @@ Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp x�
 - Không ghép ảnh, sửa chữ/số hoặc che trạng thái AWS. Nếu cần account ID, region, thời gian thì giữ trong vùng AWS hoặc bổ sung transcript CLI.
 - Mỗi ảnh/transcript phải được liên kết từ báo cáo hoặc danh mục evidence và mô tả cụ thể điều nó xác minh.
 - Phân biệt kết quả cũ với kết quả tuần 4; không dùng ảnh ngày 25/12 để khẳng định trạng thái ngày 27/12.
-- Minh chứng ngày 29/12: [Q2 benchmark CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [rà soát alarm, tags, stack và log group](evidence/khanh-cloudwatch-audit-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [AWS CLI cleanup](evidence/khanh-cleanup-2026-12-29.png).
+- Minh chứng ngày 29/12: [benchmark Q2 CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [benchmark Q3–Q10 CloudShell](evidence/quytchin-q3-q10-benchmark-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [rà soát alarm, tags, stack và log group](evidence/khanh-cloudwatch-audit-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [AWS CLI cleanup](evidence/khanh-cleanup-2026-12-29.png).
 
 ## Ghi nhận công cụ hỗ trợ
 
