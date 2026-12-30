@@ -19,3 +19,7 @@ Tất cả 20 lượt trả cùng kết quả `COUNT(*)=1000`, `SUM(amount)=4962
 | 4 | 247, 61, 55, 64, 49 |
 
 Run Command output kết thúc bằng `CONCURRENT_WORKLOAD_COMPLETED`. Đây là workload đồng thời ngắn với bốn kết nối; chưa phải phép đo tải kéo dài hay benchmark throughput bằng sysbench.
+
+## Phạm vi kết quả
+
+Kịch bản bốn worker là workload đồng thời tương đương để kiểm tra truy vấn trong phạm vi Learner Lab; cả 20 lượt trả cùng dữ liệu và có thời gian thực thi. Phần workload scenario này đã chạy. Kết quả không đại diện cho tải kéo dài và không được mô tả là benchmark throughput của sysbench.
