@@ -45,7 +45,7 @@ RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client 
 
 ### 2.4. Dọn tài nguyên
 
-Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong phiên làm việc tiếp theo, phiên AWS cũ đã hết hạn; sau khi mở lại Console, hai tài nguyên được yêu cầu khởi động để tiếp tục xác minh. Trạng thái cuối của lượt khởi động lại và cleanup sau lượt này cần được ghi bằng kết quả Console/CLI mới trước khi chốt báo cáo nộp.
+Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS được yêu cầu khởi động; tại lần kiểm tra gần nhất Console hiển thị `Backing-up`, có 0 connections và mục `Stop temporarily` đang bị khóa. Vì vậy chưa xác nhận cleanup RDS hoàn tất trong phiên này. Cần đợi RDS rời trạng thái backup, gửi lệnh dừng tạm thời nếu thao tác được bật, rồi lưu xác nhận cuối trước khi chốt báo cáo.
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -78,7 +78,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
-| 1 | Xác minh trạng thái EC2/RDS sau lượt khởi động lại, chạy phần cần thiết rồi cleanup | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
+| 1 | Tiếp tục đợi RDS hoàn tất `Backing-up`, rồi xác minh và dừng tạm thời; EC2 đã được Console xác nhận `Stopped` | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
 | 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
 | 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
 | 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
