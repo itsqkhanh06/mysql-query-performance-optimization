@@ -49,14 +49,17 @@ Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã 
 
 ## 3. Công việc worklog đã thực hiện
 
-Các đầu việc kỹ thuật đã có transcript và ảnh liên kết trong [danh mục minh chứng](evidence/README.md). Thời lượng trong bảng dưới đây để trống cho đến khi từng thành viên xác nhận giờ thực tế; không suy ra giờ từ số lượng commit hoặc tự điền thay thành viên.
+Các đầu việc kỹ thuật được tách theo phần việc thể hiện trong transcript và ảnh ở [danh mục minh chứng](evidence/README.md). Số giờ chưa được điền vì lịch phân công không xác nhận thời lượng thực tế đã làm.
 
-| Ngày | Thành viên | Công việc có bằng chứng | Thời gian thực tế |
-|---|---|---|---|
-| 27/12 | Khánh và Chiến | Rà IaC, mạng, dữ liệu, workload và checklist tuần 4 | Chờ thành viên xác nhận |
-| 28/12 | Khánh và Chiến | Kiểm tra EC2/RDS, TLS, SG, log path, dữ liệu và baseline | Chờ thành viên xác nhận |
-| 29/12 | Khánh và Chiến | Rà CloudWatch, tags, template; đo Q2–Q10 và xác minh kết quả | Chờ thành viên xác nhận |
-| 30/12 | Khánh và Chiến | Kiểm thử TLS, Q3–Q10, Q5 đồng thời, slow log, dashboard và dọn tài nguyên | Chờ thành viên xác nhận |
+| Ngày | Thành viên | Công việc đã thực hiện | Kết quả / minh chứng | Giờ thực tế |
+|---|---|---|---|---:|
+| 27/12 | Trần Quyết Chiến | Đo Q2 trước và sau khi dùng covering index | Một mẫu mỗi phía; table scan khoảng 355 ms, index range scan khoảng 0,90 ms; [ghi chú benchmark](evidence/day1-aws-query-check.md) | Chờ xác nhận |
+| 28/12 | Lê Phạm Quang Khánh | Kiểm tra EC2/RDS, TLS, security group, log group và cấu hình monitoring | EC2 dùng `LabInstanceProfile`, RDS private, TLS được xác nhận, Enhanced Monitoring và Performance Insights tắt; [ghi chú môi trường AWS](evidence/khanh-aws-environment-2026-12-28.md) | Chờ xác nhận |
+| 28/12 | Trần Quyết Chiến | Kiểm tra row count, baseline Q2 và đối chiếu kết quả SELECT | Xác nhận 1.000.000 dòng, plan trước/sau và hai output khớp; [ghi chú baseline](evidence/quytchin-baseline-2026-12-28.md) | Chờ xác nhận |
+| 29/12 | Lê Phạm Quang Khánh | Rà dashboard/logs, IAM, SG, tags và CloudFormation; dừng tài nguyên sau khi lấy minh chứng | Probe xuất hiện trong slow-query log, dashboard có metric, stack/tags được kiểm tra, EC2/RDS được dừng; [ghi chú CloudWatch](evidence/khanh-cloudwatch-2026-12-29.md) | Chờ xác nhận |
+| 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE`, kiểm tra output | Q2 có 5 mẫu mỗi phía; Q3–Q10 có transcript benchmark riêng ngày 29/12; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | Chờ xác nhận |
+| 30/12 | Lê Phạm Quang Khánh | Kiểm tra kết nối TLS, cấu hình bảo mật, CloudWatch/log, trạng thái tài nguyên và chi phí khả dụng | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer hiện $2.22 ước tính kỳ tháng 12; [cleanup](evidence/khanh-aws-cleanup-2026-12-30.md), [Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
+| 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md) | Chờ xác nhận |
 
 ## 4. Minh chứng
 
