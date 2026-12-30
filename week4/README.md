@@ -2,7 +2,20 @@
 
 Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các phép đo truy vấn, rà chi phí và dọn tài nguyên. Sau đó nhóm chốt báo cáo, sơ đồ, minh chứng và video demo tối đa 10 phút.
 
-## Tiến độ đến ngày 29/12/2026
+## Cập nhật ngày 30/12/2026
+
+Theo luồng đã dùng trong các phiên trước, Learner Lab được mở bằng `Start Lab`, sau khi lab sẵn sàng thì chọn `AWS` để vào Console vùng `us-east-1`. Trong phiên hôm nay, EC2 `i-0dc324b919a49930a` được kiểm tra qua SSM, RDS `database-1` được bật để xác minh kết nối rồi mới dừng tài nguyên sau kiểm tra.
+
+- Kết nối MySQL từ EC2 qua TCP/3306 thành công, phiên làm việc xác nhận TLS `TLS_AES_256_GCM_SHA384`.
+- Xác nhận bảng `query_perf.bench_records` có 1.000.000 dòng và hai composite index cho các trường account/category, ngày tạo, trạng thái và amount đang tồn tại.
+- Enhanced Monitoring đang tắt (`MonitoringInterval=0`), Performance Insights tắt, RDS không public; EC2 dùng `LabInstanceProfile`.
+- Dashboard `mysql-query-performance-week3` và slow-query log group tồn tại. Probe `SELECT SLEEP(2)` xuất hiện trong CloudWatch Logs ngày 30/12 với `Query_time=2.001164` giây.
+- EC2 đã được xác nhận `stopped`. Lần kiểm tra cuối RDS còn ở trạng thái `stopping`; chưa có xác nhận `stopped` trong phiên này.
+- Hôm nay chưa chạy lại sysbench hoặc workload benchmark thực tế, chưa đối chiếu số liệu mới trên widget dashboard. Probe slow query chỉ xác nhận đường log từ RDS tới CloudWatch.
+
+Minh chứng hôm nay: [kiểm tra cấu hình AWS và log slow query](evidence/aws-2026-12-30-cloudwatch-slowquery.png), [kết nối TLS, trạng thái RDS/EC2 và dashboard](evidence/aws-2026-12-30-end-to-end.png).
+
+## Kết quả đến hết ngày 29/12/2026
 
 Nhóm đã mở lại môi trường AWS Academy ở `us-east-1`, xác nhận RDS MySQL hoạt động, kết nối từ EC2 qua Session Manager và kiểm tra bảng `query_perf.bench_records` có 1.000.000 dòng. Tài khoản và dữ liệu đăng nhập không được ghi vào tài liệu.
 
@@ -17,12 +30,12 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Đã xác nhận lại ngày 28/12 |
+| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Kết nối TLS, 1.000.000 dòng, index, cấu hình RDS và dashboard/log group được kiểm tra lại ngày 30/12; EC2 stopped, RDS còn stopping ở lần kiểm tra cuối |
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
-| CloudWatch, IAM, security group, monitoring, tags và template | Dashboard/log group tồn tại; stack `CREATE_COMPLETE`; 0 alarm và template không tạo alarm; tags `Project`/`Owner` trên stack và RDS; IAM/SG/RDS monitoring settings có minh chứng ngày 29/12 |
-| Sysbench hoặc workload tương đương | Sysbench không có trên EC2; cần chọn công cụ sẵn có/workload SQL tương đương |
-| Chi phí cuối kỳ và dọn tài nguyên | AWS CLI xác nhận RDS và EC2 `stopped` lúc 11:53:35 UTC ngày 29/12; chưa chốt chi phí cuối kỳ |
+| CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận dashboard/log group tồn tại và probe `SLEEP(2)` được ghi vào slow-query log; chưa kiểm tra lại số liệu widget dashboard. Các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
+| Sysbench hoặc workload tương đương | Chưa chạy lại workload ngày 30/12; sysbench chưa được xác nhận/cài đặt trong phiên hôm nay |
+| Chi phí cuối kỳ và dọn tài nguyên | EC2 `stopped`; RDS ở trạng thái `stopping` ở lần kiểm tra cuối ngày 30/12; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
@@ -32,10 +45,10 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 
 | Hạng mục | Điều kiện hoàn tất | Bằng chứng cần có | Trạng thái |
 |---|---|---|---|
-| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Chưa hoàn tất trong tuần 4 |
+| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Một phần ngày 30/12: TLS và slow-query log đã xác nhận; chưa chạy workload và chưa xác nhận metric dashboard cập nhật |
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng ngày 27/12; workload chưa chạy lại |
-| Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Có minh chứng tuần 3; chưa kiểm tra lại end-to-end tuần 4 |
+| Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Ngày 30/12 xác nhận TLS, Enhanced Monitoring tắt, PI tắt, RDS private, dashboard/log group tồn tại và có probe trong slow log; chưa kiểm tra lại SG hoặc số liệu widget hôm nay |
 | Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`; chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ, demo | Báo cáo hoàn thiện theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Chưa làm trong tuần 4 |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
