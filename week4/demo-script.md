@@ -1,0 +1,23 @@
+# Kịch bản video demo tuần 4 (tối đa 10 phút)
+
+Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. Thời lượng dự kiến khoảng 8 phút. Chỉ trình bày kết quả đang có trong evidence; không diễn lại truy vấn bằng dữ liệu giả.
+
+| Thời gian | Nội dung trình bày | Màn hình / bằng chứng |
+|---|---|---|
+| 0:00–0:40 | Nêu mục tiêu, hai thành viên và môi trường Learner Lab `us-east-1` | README và kiến trúc |
+| 0:40–1:40 | Giải thích EC2 client, RDS private, security group và TLS | AWS Console + `architecture.md` |
+| 1:40–2:40 | Xác nhận bảng có một triệu dòng và hai composite index | Transcript benchmark / SQL |
+| 2:40–4:50 | Chọn Q5 hoặc một truy vấn đại diện; so sánh table scan, covering index, median và output | `query-inventory.md` và transcript ngày 30/12 |
+| 4:50–5:40 | Trình bày workload 4 workers × 5 lượt, giải thích đây là phép thử ngắn | `quytchin-concurrent-load-2026-12-30.md` |
+| 5:40–6:50 | Mở CloudWatch dashboard và slow-query event, chỉ ra CPU/kết nối/latency | Dashboard và evidence CloudWatch ngày 30/12 |
+| 6:50–7:30 | Rà security và IaC: TLS, DB SG source, monitoring settings, LabRole, dashboard stack | Evidence security và CloudFormation |
+| 7:30–8:10 | Nêu giới hạn: sysbench chưa chạy, metric connection theo phút, worklog/cost cần chốt | Báo cáo tuần 4 |
+| 8:10–8:40 | Xác nhận cleanup cuối phiên trên AWS Console/CLI | Chỉ quay sau khi đã kiểm tra trạng thái thật |
+
+## Trước khi quay
+
+1. Mở lab bằng `Start Lab`, đợi sẵn sàng rồi chọn `AWS`.
+2. Kiểm tra đúng account và region, chỉ khởi động tài nguyên cần cho demo.
+3. Chuẩn bị sẵn tab CloudWatch, RDS/EC2, repo và các transcript; tránh để credential hoặc thông tin riêng tư lọt vào khung hình.
+4. Không sửa đầu ra AWS trong video. Có thể cắt phần chờ tải trang, nhưng không cắt mất ngữ cảnh kết quả.
+5. Cuối video, quay trạng thái EC2/RDS đã dừng nếu cleanup hoàn tất. Chưa có video được tạo tại thời điểm viết kịch bản này.

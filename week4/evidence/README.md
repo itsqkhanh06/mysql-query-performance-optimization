@@ -1,0 +1,26 @@
+# Danh mục minh chứng tuần 4
+
+| Nhóm | Tệp minh chứng | Nội dung xác nhận |
+|---|---|---|
+| Kiểm tra truy vấn ngày đầu | [`day1-aws-query-check.md`](day1-aws-query-check.md) | Output kiểm tra AWS và truy vấn đầu tuần |
+| Baseline | [`quytchin-baseline-2026-12-28.md`](quytchin-baseline-2026-12-28.md) | Dữ liệu, schema và kết quả baseline ngày 28/12 |
+| AWS foundation | [`khanh-aws-environment-2026-12-28.md`](khanh-aws-environment-2026-12-28.md) | EC2/RDS, kết nối, TLS, log và cấu hình nền |
+| Security và monitoring | [`khanh-security-2026-12-29.png`](khanh-security-2026-12-29.png), [`khanh-cloudwatch-2026-12-29.md`](khanh-cloudwatch-2026-12-29.md) | IAM profile, RDS exposure, security groups, CloudWatch metrics/logs |
+| Tags và CloudFormation | [`khanh-cloudwatch-audit-2026-12-29.png`](khanh-cloudwatch-audit-2026-12-29.png), [`khanh-cloudwatch-dashboard-2026-12-29.png`](khanh-cloudwatch-dashboard-2026-12-29.png) | Stack state, dashboard, log group, tags và nội dung dashboard |
+| Q2 benchmark | [`quytchin-q2-benchmark-2026-12-29.md`](quytchin-q2-benchmark-2026-12-29.md), [`quytchin-q2-benchmark-2026-12-29.png`](quytchin-q2-benchmark-2026-12-29.png) | Năm mẫu trước/sau, EXPLAIN và output đối chiếu |
+| Q3–Q10 benchmark | [`quytchin-q3-q10-benchmark-2026-12-30.md`](quytchin-q3-q10-benchmark-2026-12-30.md), [`aws-2026-12-30-benchmark.jpg`](aws-2026-12-30-benchmark.jpg) | Năm mẫu mỗi phía, median, rows examined, output và kết quả 30/12 |
+| Workload đồng thời | [`quytchin-concurrent-load-2026-12-30.md`](quytchin-concurrent-load-2026-12-30.md) | Bốn worker, năm lượt mỗi worker, kết quả Q5 và thời gian từng lượt |
+| Validation sau khi mở lab | [`quytchin-rds-q5-post-start-validation-2026-12-30.md`](quytchin-rds-q5-post-start-validation-2026-12-30.md) | Một SELECT Q5 thành công; ghi rõ các worker 0 lượt không tính là workload |
+| Slow-query event | [`aws-2026-12-30-cloudwatch-slowquery.png`](aws-2026-12-30-cloudwatch-slowquery.png) | Probe và truy vấn chậm xuất hiện trong CloudWatch Logs |
+| Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg) | Widget dashboard và metric RDS sau workload |
+| End-to-end | [`aws-2026-12-30-end-to-end.png`](aws-2026-12-30-end-to-end.png) | Kết nối TLS, trạng thái tài nguyên và dashboard trong lần kiểm tra |
+| Cleanup | [`khanh-aws-cleanup-2026-12-30.md`](khanh-aws-cleanup-2026-12-30.md) | CLI ghi trạng thái EC2/RDS dừng sau benchmark ngày 30/12 |
+
+## Cách đọc bộ minh chứng
+
+- Transcript có thể kiểm tra lại; ảnh minh họa các trang AWS Console/CloudShell tương ứng.
+- Kết quả ngày 29/12 và 30/12 được giữ riêng. Bảng tổng hợp dùng lượt chạy Q3–Q10 mới nhất ngày 30/12.
+- Workload Q5 bốn worker là phép thử ngắn; không dùng nó thay cho benchmark throughput kéo dài.
+- `quytchin-rds-q5-post-start-validation-2026-12-30.md` là một truy vấn đọc dữ liệu sau khi mở lab, không phải lượt benchmark đồng thời.
+- Tệp ảnh raw hoặc ảnh chưa được liên kết trong nội dung báo cáo không được xem là bằng chứng kết quả mới.
+- Video demo chưa có trong repo; kịch bản dự kiến nằm ở [`../demo-script.md`](../demo-script.md).

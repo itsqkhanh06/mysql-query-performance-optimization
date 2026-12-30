@@ -1,0 +1,90 @@
+# Báo cáo tuần 4 — Hoàn thiện sản phẩm
+
+**Đề tài:** Tối ưu hiệu năng truy vấn MySQL trên AWS RDS  
+**Môn học:** Cloud Computing — HCMUTE  
+**Giảng viên hướng dẫn:** Huỳnh Xuân Phụng  
+**Thành viên:** Lê Phạm Quang Khánh (24110247), Trần Quyết Chiến (24110171)  
+**Môi trường:** AWS Academy Learner Lab, `us-east-1`
+
+## 1. Tiến độ hoàn thành
+
+Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấn, rà soát bảo mật và giám sát, dọn tài nguyên, rồi chuẩn bị báo cáo và demo. Phần kỹ thuật chính đã có bằng chứng: bảng `query_perf.bench_records` có 1.000.000 dòng, đủ 10 truy vấn có kết quả trước/sau, dashboard và slow-query log đã được kiểm tra, kết nối EC2 tới RDS dùng TLS.
+
+| Hạng mục | Kết quả tuần 4 | Trạng thái |
+|---|---|---|
+| Tích hợp EC2 → RDS | Kết nối từ EC2 qua SSM, TLS hoạt động, truy vấn trả dữ liệu | Đã xác minh |
+| Tối ưu và kiểm thử SQL | Q1–Q10 có kết quả trước/sau; Q2–Q10 có năm mẫu mỗi phía; output được đối chiếu | Đã có minh chứng |
+| Workload đồng thời | Q5 chạy 4 workers × 5 lượt, đủ 20 output khớp | Đã xác minh; đây là workload ngắn |
+| CloudWatch | Slow-query event và metric RDS được quan sát; dashboard có widget metric và log | Đã xác minh |
+| Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
+| IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
+| Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
+| Sysbench và chi phí cuối kỳ | Sysbench chưa chạy; chi phí cuối kỳ chưa xác định | Chưa hoàn tất |
+| Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
+| Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
+
+## 2. Công việc đã thực hiện
+
+### 2.1. Kiểm thử tích hợp và dữ liệu
+
+Môi trường được mở qua AWS Academy Learner Lab bằng `Start Lab`, sau khi sẵn sàng chọn `AWS` để vào Console. EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile`/`LabRole` và được truy cập qua Systems Manager. RDS `database-1` chạy MySQL Community trong VPC dự án, không public. Kết nối từ EC2 tới RDS qua TCP/3306 đã thành công; client xác nhận TLS `TLS_AES_256_GCM_SHA384`.
+
+Bảng `query_perf.bench_records` có 1.000.000 dòng. Hai composite index dùng cho nhóm truy vấn account/date và category/date. Kết quả trước/sau được đối chiếu để đảm bảo index không làm thay đổi kết quả SELECT.
+
+### 2.2. Kết quả tối ưu truy vấn
+
+Q3–Q10 được chạy lại ngày 30/12 bằng `EXPLAIN ANALYZE`, năm mẫu trước và năm mẫu sau cho mỗi truy vấn. Cả tám cặp trả kết quả khớp. Theo median ghi trong transcript ngày 30/12, thời gian giảm khoảng 95,33%–99,98%; bảng chi tiết và công thức nằm trong [kiểm kê truy vấn](query-inventory.md). Q1–Q2 được ghi theo minh chứng của các lượt chạy trước.
+
+Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả 20 lượt trả `COUNT(*)=1000`, `SUM(amount)=496200.00`. Đây là tải ngắn và không đại diện cho throughput bền vững. Một lượt kiểm tra sau khi mở lại lab chỉ có một SELECT hợp lệ; bốn worker báo 0 lượt nên không được tính thành benchmark.
+
+### 2.3. Monitoring, security và IaC
+
+Slow-query log group `/aws/rds/instance/database-1/slowquery` nhận probe `SELECT SLEEP(2)` với `Query_time=2.001164` giây và ghi nhận mẫu table scan Q10. Dashboard `mysql-query-performance-week3` hiển thị metric CPU/kết nối, read/write latency và slow-query events. Metric kết nối trung bình theo phút có lúc bằng 0 do thời lượng workload ngắn; không dùng điều này để kết luận không có truy vấn.
+
+RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client security group, Enhanced Monitoring tắt (`MonitoringInterval=0`) và Performance Insights tắt. EC2 dùng role/profile do Learner Lab cấp. Dashboard được tạo bằng CloudFormation; template không tạo alarm, nên báo cáo không ghi nhận có alarm.
+
+### 2.4. Dọn tài nguyên
+
+Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong phiên làm việc tiếp theo, phiên AWS cũ đã hết hạn; sau khi mở lại Console, hai tài nguyên được yêu cầu khởi động để tiếp tục xác minh. Trạng thái cuối của lượt khởi động lại và cleanup sau lượt này cần được ghi bằng kết quả Console/CLI mới trước khi chốt báo cáo nộp.
+
+## 3. Công việc worklog đã thực hiện
+
+Các đầu việc kỹ thuật đã có transcript và ảnh liên kết trong [danh mục minh chứng](evidence/README.md). Thời lượng trong bảng dưới đây để trống cho đến khi từng thành viên xác nhận giờ thực tế; không suy ra giờ từ số lượng commit hoặc tự điền thay thành viên.
+
+| Ngày | Thành viên | Công việc có bằng chứng | Thời gian thực tế |
+|---|---|---|---|
+| 27/12 | Khánh và Chiến | Rà IaC, mạng, dữ liệu, workload và checklist tuần 4 | Chờ thành viên xác nhận |
+| 28/12 | Khánh và Chiến | Kiểm tra EC2/RDS, TLS, SG, log path, dữ liệu và baseline | Chờ thành viên xác nhận |
+| 29/12 | Khánh và Chiến | Rà CloudWatch, tags, template; đo Q2–Q10 và xác minh kết quả | Chờ thành viên xác nhận |
+| 30/12 | Khánh và Chiến | Kiểm thử TLS, Q3–Q10, Q5 đồng thời, slow log, dashboard và dọn tài nguyên | Chờ thành viên xác nhận |
+
+## 4. Minh chứng
+
+Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, CloudWatch, bảo mật, tags/IaC và cleanup tại [week4/evidence/README.md](evidence/README.md). Những minh chứng chính:
+
+- [Benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh benchmark](evidence/aws-2026-12-30-benchmark.jpg).
+- [Workload Q5 bốn workers](evidence/quytchin-concurrent-load-2026-12-30.md).
+- [Slow-query log và CloudWatch](evidence/aws-2026-12-30-cloudwatch-slowquery.png), [dashboard sau workload](evidence/aws-2026-12-30-dashboard-after-load.png), [metrics CLI](evidence/aws-2026-12-30-metrics.jpg).
+- [Kết quả kết nối TLS và end-to-end](evidence/aws-2026-12-30-end-to-end.png), [cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
+- [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
+
+## 5. Triển khai và cách tái lập
+
+Sơ đồ luồng triển khai ở [architecture.md](architecture.md). Script benchmark Q3–Q10 là [`rds/benchmark-q3-q10.sh`](rds/benchmark-q3-q10.sh); các câu SQL đại diện trước, tạo index và sau tối ưu nằm trong thư mục [`rds/`](rds/). Dashboard được triển khai bằng template [CloudFormation tuần 3](../week3/cloudformation/monitoring-dashboard.yaml).
+
+Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng thái sẵn sàng, chọn `AWS`; kiểm tra region `us-east-1`; xác nhận EC2/RDS và profile; chạy benchmark qua SSM; xác minh log và dashboard; lưu output; cuối phiên dừng tài nguyên và kiểm tra trạng thái cuối bằng CLI hoặc Console.
+
+## 6. Kế hoạch hoàn tất và nộp sản phẩm
+
+| Bước | Việc cần làm tiếp | Điều kiện chốt |
+|---|---|---|
+| 1 | Xác minh trạng thái EC2/RDS sau lượt khởi động lại, chạy phần cần thiết rồi cleanup | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
+| 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
+| 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
+| 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
+| 5 | Kiểm tra chi phí khả dụng trong Learner Lab và lưu trạng thái cleanup | Ghi đúng phạm vi và thời điểm số liệu, không gọi đó là hóa đơn cuối nếu chưa có |
+| 6 | Push phần việc theo đúng tài khoản GitHub phụ trách | Commit chứa nội dung liên quan, remote khớp local |
+
+## 7. Giới hạn hiện tại
+
+Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.

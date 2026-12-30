@@ -11,9 +11,9 @@ Theo luồng đã dùng trong các phiên trước, Learner Lab được mở b�
 - Enhanced Monitoring đang tắt (`MonitoringInterval=0`), Performance Insights tắt, RDS không public; EC2 dùng `LabInstanceProfile`.
 - Dashboard `mysql-query-performance-week3` và slow-query log group tồn tại. Probe `SELECT SLEEP(2)` xuất hiện trong CloudWatch Logs ngày 30/12 với `Query_time=2.001164` giây.
 - Chạy lại workload Q3–Q10 trên EC2 qua SSM, mỗi truy vấn có 5 mẫu `EXPLAIN ANALYZE` trước và 5 mẫu sau. Cả 8 truy vấn đều trả `RESULT_MATCH`; kế hoạch sau tối ưu dùng covering index range scan và transcript ghi `ALL_Q3_Q10_COMPLETED`.
-- Median trước/sau (ms): Q3 350/0,0809, Q4 353/16,5, Q5 278/0,51, Q6 304/5,13, Q7 340/0,361, Q8 360/7,97, Q9 343/0,434, Q10 507/4,05. Kết quả chi tiết nằm tại [benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh CloudShell benchmark](evidence/aws-2026-12-30-benchmark.jpg).
+- Median trước/sau (ms): Q3 350/0,0809, Q4 353/16,5, Q5 278/0,51, Q6 304/5,13, Q7 340/0,361, Q8 360/7,97, Q9 343/0,434, Q10 507/4,05. Bảng [query inventory](query-inventory.md) đã được đồng bộ theo transcript mới nhất ngày 30/12. Chi tiết ở [benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh CloudShell benchmark](evidence/aws-2026-12-30-benchmark.jpg).
 - Chạy thêm Q5 đồng thời bằng 4 workers, mỗi worker 5 lượt. Cả 20 lượt trả `COUNT(*)=1000`, `SUM(amount)=496200.00`; thời gian mỗi lượt 38–247 ms. Transcript ở [workload đồng thời ngày 30/12](evidence/quytchin-concurrent-load-2026-12-30.md). Đây là tải ngắn, không phải throughput benchmark kéo dài.
-- Sau khi mở lại Learner Lab, chạy một SELECT Q5 qua SSM, nhận `COUNT(*)=1000` và `SUM(amount)=496200.00`. Lần này chỉ xác minh truy vấn đọc dữ liệu; bốn dòng worker báo 0 lượt nên không tính thành benchmark. Transcript ở [kiểm tra Q5 sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md).
+- Sau khi mở lại Learner Lab, chạy một SELECT Q5 qua SSM, nhận `COUNT(*)=1000` và `SUM(amount)=496200.00`. Lần này chỉ xác minh truy vấn đọc dữ liệu; bốn dòng worker báo 0 lượt nên không tính thành benchmark. Transcript ở [kiểm tra Q5 sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md). Ở phiên làm việc hiện tại, Console đã yêu cầu khởi động lại EC2 và RDS để tiếp tục kiểm tra; trạng thái sau thao tác này cần được xác minh và cleanup trước khi chốt.
 - Slow-query log có probe `SELECT SLEEP(2)` (2,001164 giây) và truy vấn Q10 table scan (1,851818 giây, đọc 1.000.000 dòng). CloudWatch metrics RDS trong cùng khung giờ có CPU trung bình từng phút và `DatabaseConnections` ghi nhận 1 kết nối ở phút 09:41 UTC.
 - Dashboard được mở và refresh sau workload; có widget CPU/active connections, read/write latency và bảng recent slow-query events. CLI ghi CPU averages 15,00%, 19,61%, 8,21%, 5,51% và 6,08% trong các phút 10:00–10:04 UTC. Metric `DatabaseConnections` trả trung bình 0,0 trong các phút đó; workload ngắn không tạo mức trung bình có thể quan sát rõ ở chu kỳ một phút.
 - Sau lượt workload cuối, EC2 `i-0dc324b919a49930a` và RDS `database-1` đều được kiểm tra lại bằng AWS CLI ở trạng thái `stopped`. RDS security group chỉ cho TCP/3306 từ EC2 client security group, không có IPv4 CIDR mở.
@@ -42,7 +42,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Ngày 30/12 chạy lại Q3–Q10 qua SSM và Q5 đồng thời bằng 4 workers × 5 lượt; output khớp; sysbench chưa được cài/chạy |
 | Chi phí cuối kỳ và dọn tài nguyên | EC2 và RDS đã `stopped`; chưa chốt chi phí cuối kỳ |
-| Báo cáo, sơ đồ và video demo | Chưa hoàn tất |
+| Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
 Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventory.md](query-inventory.md).
@@ -56,7 +56,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | 1.000.000 dòng; Q3–Q10 có năm mẫu mỗi phía; Q5 chạy 4 workers × 5 lượt với kết quả khớp; chưa cài/chạy sysbench hoặc tải kéo dài |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Ngày 30/12 xác nhận TLS, Enhanced Monitoring tắt, PI tắt, RDS private, RDS inbound 3306 chỉ từ EC2 client SG, dashboard widgets/log rows và metrics CPU có dữ liệu; connections average là 0,0 trong các phút 10:00–10:05 UTC |
 | Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 và RDS `stopped`; chi phí cuối kỳ chưa chốt |
-| Báo cáo, sơ đồ, demo | Báo cáo hoàn thiện theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Chưa làm trong tuần 4 |
+| Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
 
 ## Lịch làm việc đã chốt
