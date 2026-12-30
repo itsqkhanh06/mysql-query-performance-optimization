@@ -45,7 +45,7 @@ RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client 
 
 ### 2.4. Dọn tài nguyên
 
-Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS đã rời `Backing-up`; lệnh `Stop temporarily` được gửi và Console hiện báo `Stopping` với 0 connections. AWS cảnh báo RDS sẽ tự khởi động lại ngày 06/01/2027 lúc 17:48 UTC+7. Chưa xác nhận cleanup RDS hoàn tất; cần đợi Console hiển thị trạng thái dừng cuối trước khi chốt báo cáo.
+Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS đã rời `Backing-up`; sau lệnh `Stop temporarily`, Console xác nhận `Stopped temporarily` với 0 connections. AWS cảnh báo RDS sẽ tự khởi động lại ngày 06/01/2027 lúc 17:48 UTC+7. Cost Explorer đang hiển thị $2.22 cho kỳ hiện tại tháng 12/2026; AWS đánh dấu đây là ước tính có thể chưa gồm usage phát sinh sau thời điểm xem, nên chưa ghi là chi phí cuối kỳ. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md).
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -87,4 +87,4 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 ## 7. Giới hạn hiện tại
 
-Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
+Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
