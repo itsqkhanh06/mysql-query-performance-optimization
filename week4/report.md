@@ -88,3 +88,9 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 ## 7. Giới hạn hiện tại
 
 Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
+
+## 7. Hỗ trợ AI
+
+Trong tuần 4, AI được dùng để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch và troubleshooting trong lúc kiểm tra môi trường AWS, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
+
+## 8. Giới hạn hiện tại
