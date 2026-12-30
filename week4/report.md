@@ -78,11 +78,11 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
-| 1 | Đợi lệnh dừng RDS hoàn tất và lưu trạng thái cuối; EC2 đã được Console xác nhận `Stopped` | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
+| 1 | Đã lưu trạng thái cleanup cuối của EC2 và RDS | EC2 `Stopped`, RDS `Stopped temporarily` theo AWS Console |
 | 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
 | 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
 | 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
-| 5 | Kiểm tra chi phí khả dụng trong Learner Lab và lưu trạng thái cleanup | Ghi đúng phạm vi và thời điểm số liệu, không gọi đó là hóa đơn cuối nếu chưa có |
+| 5 | Theo dõi Cost Explorer khi kỳ tháng kết thúc | Hiện ghi nhận $2.22 ước tính kỳ 12/2026; chỉ chốt khi AWS cập nhật đủ và ghi rõ phạm vi |
 | 6 | Push phần việc theo đúng tài khoản GitHub phụ trách | Commit chứa nội dung liên quan, remote khớp local |
 
 ## 7. Giới hạn hiện tại
