@@ -41,7 +41,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Ngày 30/12 chạy lại Q3–Q10 qua SSM và Q5 đồng thời bằng 4 workers × 5 lượt; output khớp; sysbench chưa được cài/chạy |
-| Chi phí cuối kỳ và dọn tài nguyên | EC2 và RDS đã `stopped`; chưa chốt chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`; ở lần mở lại gần nhất RDS đang `Stopping` sau khi gửi lệnh `Stop temporarily`; chưa xác nhận trạng thái cuối và chưa chốt chi phí cuối kỳ |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
