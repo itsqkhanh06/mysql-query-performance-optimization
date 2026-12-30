@@ -69,7 +69,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [Benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh benchmark](evidence/aws-2026-12-30-benchmark.jpg).
 - [Workload Q5 bốn workers](evidence/quytchin-concurrent-load-2026-12-30.md).
 - [Slow-query log và CloudWatch](evidence/aws-2026-12-30-cloudwatch-slowquery.png), [dashboard sau workload](evidence/aws-2026-12-30-dashboard-after-load.png), [metrics CLI](evidence/aws-2026-12-30-metrics.jpg), [ảnh metrics đã crop](evidence/aws-2026-12-30-metrics.png).
-- [Kết quả kết nối TLS và end-to-end](evidence/aws-2026-12-30-end-to-end.png), [cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
+- [Kết quả kết nối TLS khi RDS đang chạy](evidence/aws-2026-12-30-end-to-end.png), [ảnh Console trạng thái RDS dừng cuối](evidence/aws-2026-12-30-rds-stopped-final.jpg), [transcript cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
 - [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
 - [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
 
