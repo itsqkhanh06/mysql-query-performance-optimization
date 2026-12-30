@@ -39,13 +39,13 @@ Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả
 
 ### 2.3. Monitoring, security và IaC
 
-Slow-query log group `/aws/rds/instance/database-1/slowquery` nhận probe `SELECT SLEEP(2)` với `Query_time=2.001164` giây và ghi nhận mẫu table scan Q10. Dashboard `mysql-query-performance-week3` hiển thị metric CPU/kết nối, read/write latency và slow-query events. Metric kết nối trung bình theo phút có lúc bằng 0 do thời lượng workload ngắn; không dùng điều này để kết luận không có truy vấn.
+Slow-query log group `/aws/rds/instance/database-1/slowquery` nhận probe chẩn đoán `SELECT SLEEP(1.2)` với `Query_time=1.203179` giây, truy vấn đếm bảng có `Query_time=1.014592` giây, đồng thời ghi nhận mẫu table scan Q10. Probe chỉ xác minh đường log tới CloudWatch, không được tính là benchmark. Dashboard `mysql-query-performance-week3` hiển thị metric CPU/kết nối, read/write latency và slow-query events. Metric kết nối trung bình theo phút có lúc bằng 0 do thời lượng workload ngắn; không dùng điều này để kết luận không có truy vấn. Chi tiết SQL/TLS ở [transcript xác minh ngày 30/12 của Chiến](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md).
 
 RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client security group, Enhanced Monitoring tắt (`MonitoringInterval=0`) và Performance Insights tắt. EC2 dùng role/profile do Learner Lab cấp. Dashboard được tạo bằng CloudFormation; template không tạo alarm, nên báo cáo không ghi nhận có alarm.
 
 ### 2.4. Dọn tài nguyên
 
-Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS đã rời `Backing-up`; sau lệnh `Stop temporarily`, Console xác nhận `Stopped temporarily` với 0 connections. AWS cảnh báo RDS sẽ tự khởi động lại ngày 06/01/2027 lúc 17:48 UTC+7. Cost Explorer đang hiển thị $2.22 cho kỳ hiện tại tháng 12/2026; AWS đánh dấu đây là ước tính có thể chưa gồm usage phát sinh sau thời điểm xem, nên chưa ghi là chi phí cuối kỳ. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md).
+Sau lượt kiểm thử ngày 30/12, EC2 được dừng. Lần kiểm tra cuối trong AWS Console cho thấy RDS `Stopped temporarily` với 0 connections và cảnh báo tự khởi động ngày 06/01/2027 lúc 18:24 UTC+7. Chi tiết trạng thái, SG và luồng vào Learner Lab ở [transcript xác minh tích hợp của Khánh](evidence/khanh-aws-integration-final-2026-12-30.md). Cost Explorer đang hiển thị $2.22 cho kỳ hiện tại tháng 12/2026; AWS đánh dấu đây là ước tính có thể chưa gồm usage phát sinh sau thời điểm xem, nên chưa ghi là chi phí cuối kỳ. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md).
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -58,8 +58,8 @@ Các đầu việc kỹ thuật được tách theo phần việc thể hiện t
 | 28/12 | Trần Quyết Chiến | Kiểm tra row count, baseline Q2 và đối chiếu kết quả SELECT | Xác nhận 1.000.000 dòng, plan trước/sau và hai output khớp; [ghi chú baseline](evidence/quytchin-baseline-2026-12-28.md) | Chờ xác nhận |
 | 29/12 | Lê Phạm Quang Khánh | Rà dashboard/logs, IAM, SG, tags và CloudFormation; dừng tài nguyên sau khi lấy minh chứng | Probe xuất hiện trong slow-query log, dashboard có metric, stack/tags được kiểm tra, EC2/RDS được dừng; [ghi chú CloudWatch](evidence/khanh-cloudwatch-2026-12-29.md) | Chờ xác nhận |
 | 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE`, kiểm tra output | Q2 có 5 mẫu mỗi phía; Q3–Q10 có transcript benchmark riêng ngày 29/12; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | Chờ xác nhận |
-| 30/12 | Lê Phạm Quang Khánh | Kiểm tra kết nối TLS, cấu hình bảo mật, CloudWatch/log, trạng thái tài nguyên và chi phí khả dụng | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer hiện $2.22 ước tính kỳ tháng 12; [cleanup](evidence/khanh-aws-cleanup-2026-12-30.md), [Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
-| 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md) | Chờ xác nhận |
+| 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring/CloudWatch, lifecycle EC2/RDS và trạng thái Console cuối | EC2 dừng, RDS `Stopped temporarily`, 0 connections; [xác minh tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [chi phí khả dụng](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
+| 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả; xác nhận TLS, row count và slow-query event | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; probe log riêng; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md), [SQL/TLS/log](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | Chờ xác nhận |
 
 ## 4. Minh chứng
 
@@ -70,6 +70,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [Slow-query log và CloudWatch](evidence/aws-2026-12-30-cloudwatch-slowquery.png), [dashboard sau workload](evidence/aws-2026-12-30-dashboard-after-load.png), [metrics CLI](evidence/aws-2026-12-30-metrics.jpg), [ảnh metrics đã crop](evidence/aws-2026-12-30-metrics.png).
 - [Kết quả kết nối TLS và end-to-end](evidence/aws-2026-12-30-end-to-end.png), [cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
 - [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
+- [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
 
 ## 5. Triển khai và cách tái lập
 
@@ -92,8 +93,6 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
-## 7. Hỗ trợ AI
+## 8. Hỗ trợ AI
 
 Trong tuần 4, AI được dùng để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch và troubleshooting trong lúc kiểm tra môi trường AWS, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
-
-## 8. Giới hạn hiện tại

@@ -15,6 +15,8 @@
 | Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg), [`aws-2026-12-30-metrics.png`](aws-2026-12-30-metrics.png) | Widget dashboard và metric RDS sau workload; ảnh PNG được crop trực tiếp để bỏ thanh trình duyệt và dải debug |
 | End-to-end | [`aws-2026-12-30-end-to-end.png`](aws-2026-12-30-end-to-end.png) | Kết nối TLS, trạng thái tài nguyên và dashboard trong lần kiểm tra |
 | Cleanup | [`khanh-aws-cleanup-2026-12-30.md`](khanh-aws-cleanup-2026-12-30.md) | CLI ghi trạng thái EC2/RDS dừng sau benchmark ngày 30/12; lần mở lại gần nhất Console xác nhận EC2 `Stopped` và RDS `Stopped temporarily` |
+| SQL, TLS, row count và slow log | [`quytchin-sql-tls-rowcount-slowlog-2026-12-30.md`](quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | TLS, 1.000.000 dòng, cấu hình slow log và probe được ghi nhận; probe không tính là benchmark |
+| Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
 
 ## Cách đọc bộ minh chứng
