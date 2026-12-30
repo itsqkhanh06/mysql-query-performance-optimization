@@ -45,7 +45,7 @@ RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client 
 
 ### 2.4. Dọn tài nguyên
 
-Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS được yêu cầu khởi động; tại lần kiểm tra gần nhất Console hiển thị `Backing-up`, có 0 connections và mục `Stop temporarily` đang bị khóa. Vì vậy chưa xác nhận cleanup RDS hoàn tất trong phiên này. Cần đợi RDS rời trạng thái backup, gửi lệnh dừng tạm thời nếu thao tác được bật, rồi lưu xác nhận cuối trước khi chốt báo cáo.
+Sau lượt kiểm thử ngày 30/12, transcript AWS CLI và ảnh Console đã ghi nhận EC2 và RDS ở trạng thái `stopped`. Trong lần mở lại Learner Lab để tiếp tục rà soát, EC2 được khởi động rồi dừng lại và Console xác nhận `Stopped`. RDS đã rời `Backing-up`; lệnh `Stop temporarily` được gửi và Console hiện báo `Stopping` với 0 connections. AWS cảnh báo RDS sẽ tự khởi động lại ngày 06/01/2027 lúc 17:48 UTC+7. Chưa xác nhận cleanup RDS hoàn tất; cần đợi Console hiển thị trạng thái dừng cuối trước khi chốt báo cáo.
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -78,7 +78,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
-| 1 | Tiếp tục đợi RDS hoàn tất `Backing-up`, rồi xác minh và dừng tạm thời; EC2 đã được Console xác nhận `Stopped` | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
+| 1 | Đợi lệnh dừng RDS hoàn tất và lưu trạng thái cuối; EC2 đã được Console xác nhận `Stopped` | Output AWS ghi trạng thái cuối của cả hai tài nguyên |
 | 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
 | 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
 | 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
