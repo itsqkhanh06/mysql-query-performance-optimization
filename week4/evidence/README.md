@@ -12,7 +12,7 @@
 | Workload đồng thời | [`quytchin-concurrent-load-2026-12-30.md`](quytchin-concurrent-load-2026-12-30.md) | Bốn worker, năm lượt mỗi worker, kết quả Q5 và thời gian từng lượt |
 | Validation sau khi mở lab | [`quytchin-rds-q5-post-start-validation-2026-12-30.md`](quytchin-rds-q5-post-start-validation-2026-12-30.md) | Một SELECT Q5 thành công; ghi rõ các worker 0 lượt không tính là workload |
 | Slow-query event | [`aws-2026-12-30-cloudwatch-slowquery.png`](aws-2026-12-30-cloudwatch-slowquery.png) | Probe và truy vấn chậm xuất hiện trong CloudWatch Logs |
-| Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg) | Widget dashboard và metric RDS sau workload |
+| Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg), [`aws-2026-12-30-metrics.png`](aws-2026-12-30-metrics.png) | Widget dashboard và metric RDS sau workload; ảnh PNG được crop trực tiếp để bỏ thanh trình duyệt và dải debug |
 | End-to-end | [`aws-2026-12-30-end-to-end.png`](aws-2026-12-30-end-to-end.png) | Kết nối TLS, trạng thái tài nguyên và dashboard trong lần kiểm tra |
 | Cleanup | [`khanh-aws-cleanup-2026-12-30.md`](khanh-aws-cleanup-2026-12-30.md) | CLI ghi trạng thái EC2/RDS dừng sau benchmark ngày 30/12; lần mở lại gần nhất Console xác nhận EC2 `Stopped` và RDS `Stopped temporarily` |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
