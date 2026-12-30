@@ -41,7 +41,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
-| Sysbench hoặc workload tương đương | Ngày 30/12 chạy lại Q3–Q10 qua SSM và Q5 đồng thời bằng 4 workers × 5 lượt; output khớp; sysbench chưa được cài/chạy |
+| Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
 | Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer hiển thị ước tính tháng 12/2026 là $2.22, chưa phải chi phí cuối kỳ |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
@@ -54,7 +54,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 |---|---|---|---|
 | Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Ngày 30/12 đã kiểm tra TLS, workload serial và 4-worker, slow-query log, dashboard graphs/log table, metrics CLI và SG. Lần mở lại gần nhất xác nhận EC2 `Stopped`, RDS `Stopped temporarily` với 0 connections |
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
-| Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | 1.000.000 dòng; Q3–Q10 có năm mẫu mỗi phía; Q5 chạy 4 workers × 5 lượt với kết quả khớp; chưa cài/chạy sysbench hoặc tải kéo dài |
+| Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng và workload Q5 tương đương: 4 workers × 5 lượt, output khớp. Sysbench/throughput kéo dài chưa chạy; giới hạn được ghi rõ |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Ngày 30/12 xác nhận TLS, Enhanced Monitoring tắt, PI tắt, RDS private, RDS inbound 3306 chỉ từ EC2 client SG, dashboard widgets/log rows và metrics CPU có dữ liệu; connections average là 0,0 trong các phút 10:00–10:05 UTC |
 | Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer hiển thị ước tính tháng 12/2026 $2.22, chưa phải chi phí cuối kỳ |
 | Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |

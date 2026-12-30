@@ -14,12 +14,13 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 |---|---|---|
 | Tích hợp EC2 → RDS | Kết nối từ EC2 qua SSM, TLS hoạt động, truy vấn trả dữ liệu | Đã xác minh |
 | Tối ưu và kiểm thử SQL | Q1–Q10 có kết quả trước/sau; Q2–Q10 có năm mẫu mỗi phía; output được đối chiếu | Đã có minh chứng |
-| Workload đồng thời | Q5 chạy 4 workers × 5 lượt, đủ 20 output khớp | Đã xác minh; đây là workload ngắn |
+| Workload scenario tương đương | Q5 chạy 4 workers × 5 lượt, đủ 20 output khớp | Đã hoàn thành; đây là workload ngắn |
 | CloudWatch | Slow-query event và metric RDS được quan sát; dashboard có widget metric và log | Đã xác minh |
 | Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
-| Sysbench và chi phí cuối kỳ | Sysbench chưa chạy; chi phí cuối kỳ chưa xác định | Chưa hoàn tất |
+| Sysbench throughput kéo dài | Sysbench chưa chạy; Q5 bốn worker là workload scenario ngắn thay thế | Giới hạn được ghi rõ |
+| Chi phí cuối kỳ | Cost Explorer mới hiển thị ước tính $2.22 cho tháng 12/2026 | Chờ AWS cập nhật số cuối kỳ |
 | Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
@@ -91,7 +92,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 ## 7. Giới hạn hiện tại
 
-Sysbench chưa được cài/chạy trong Amazon Linux 2023 mặc định. Nhóm có benchmark truy vấn lặp và một lượt concurrency ngắn, nhưng chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
+Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
 ## 8. Hỗ trợ AI
 
