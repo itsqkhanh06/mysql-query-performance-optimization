@@ -2,7 +2,7 @@
 
 ## Cách ghi nhận
 
-Một truy vấn được tính khi có câu SQL, kế hoạch thực thi trước/sau, năm lượt đo mỗi phía trên cùng dữ liệu và xác nhận output giống nhau. Q1 được đo trong tuần 3, Q2 ngày 29/12 và Q3–Q10 ngày 29/12/2026. Phần lớn truy vấn dùng hai covering index hiện có; baseline loại trừ hai index bằng `IGNORE INDEX`, lượt tối ưu ép index phù hợp bằng `FORCE INDEX`.
+Một truy vấn được tính khi có câu SQL, kế hoạch thực thi trước/sau, năm lượt đo mỗi phía trên cùng dữ liệu và xác nhận output giống nhau. Q1 được đo trong tuần 3, Q2 ngày 29/12 và Q3–Q10 ngày 30/12/2026. Phần lớn truy vấn dùng hai covering index hiện có; baseline loại trừ hai index bằng `IGNORE INDEX`, lượt tối ưu ép index phù hợp bằng `FORCE INDEX`.
 
 Thời gian trong bảng là median thời gian iterator gốc do `EXPLAIN ANALYZE` ghi nhận. Số dòng là số dòng thực tế ở scan iterator; trước tối ưu đều đọc khoảng 1.000.000 dòng. Mức cải thiện tính từ median, không phải thời gian tải đồng thời.
 
