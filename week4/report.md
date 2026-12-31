@@ -26,7 +26,7 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 
 ### Cập nhật kiểm tra ngày 31/12/2026
 
-EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. RDS dashboard ở `us-east-1` hiển thị 0 DB instances; báo cáo không dùng ghi nhận cũ `Stopped temporarily` để mô tả trạng thái hôm nay. Console Home hiện `$2.40` cho current month, trong khi Cost Explorer của tháng 12 hiển thị `-$0.00` ở cả chế độ unblended lẫn net unblended và không có forecast. Vì hai màn hình chưa khớp, chi phí cuối kỳ chưa được xác định. Chi tiết tại [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiện `$2.40` cho current month, trong khi Cost Explorer của tháng 12 hiển thị `-$0.00` ở cả chế độ unblended lẫn net unblended và không có forecast. Vì hai màn hình chưa khớp, chi phí cuối kỳ chưa được xác định. Chi tiết tại [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
 
 Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản có sẵn không được tính là video đã hoàn tất.
 
@@ -54,7 +54,7 @@ RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client 
 
 Sau lượt kiểm thử ngày 30/12, EC2 được dừng. Lần kiểm tra cuối trong AWS Console cho thấy RDS `Stopped temporarily` với 0 connections và cảnh báo tự khởi động ngày 06/01/2027 lúc 18:24 UTC+7. Chi tiết trạng thái, SG và luồng vào Learner Lab ở [transcript xác minh tích hợp của Khánh](evidence/khanh-aws-integration-final-2026-12-30.md). Cost Explorer đang hiển thị $2.22 cho kỳ hiện tại tháng 12/2026; AWS đánh dấu đây là ước tính có thể chưa gồm usage phát sinh sau thời điểm xem, nên chưa ghi là chi phí cuối kỳ. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md).
 
-Trong lần rà soát ngày 31/12, EC2 `i-0dc324b919a49930a` được xác nhận `Stopped` sau lệnh stop. RDS dashboard lúc đó hiển thị 0 DB instances, nên trạng thái RDS không được mô tả là stopped trong ghi nhận ngày 31/12. Cost Explorer và Console Home đưa ra số current-month khác nhau; chi phí cuối kỳ còn cần đối chiếu. Xem [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+Trong lần rà soát ngày 31/12, EC2 `i-0dc324b919a49930a` được xác nhận `Stopped` sau lệnh stop. RDS `database-1` được xác nhận `Stopped temporarily` trên trang chi tiết đã tải đầy đủ. Cost Explorer và Console Home đưa ra số current-month khác nhau; chi phí cuối kỳ còn cần đối chiếu. Xem [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md) và [ghi nhận và ảnh minh chứng RDS](evidence/quytchin-rds-stopped-final-2026-12-31.md).
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -69,7 +69,7 @@ Các đầu việc kỹ thuật được tách theo phần việc thể hiện t
 | 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE`, kiểm tra output | Q2 có 5 mẫu mỗi phía; Q3–Q10 có transcript benchmark riêng ngày 29/12; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | Chờ xác nhận |
 | 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring/CloudWatch, lifecycle EC2/RDS và trạng thái Console cuối | EC2 dừng, RDS `Stopped temporarily`, 0 connections; [xác minh tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [chi phí khả dụng](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
 | 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả; xác nhận TLS, row count và slow-query event | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; probe log riêng; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md), [SQL/TLS/log](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | Chờ xác nhận |
-| 31/12 | Lê Phạm Quang Khánh | Rà chi phí và tài nguyên trên AWS Console, dừng EC2 đang chạy và kiểm tra lại trạng thái | EC2 `Stopped`; RDS dashboard không liệt kê DB instance; Cost Explorer và Console Home chưa khớp; [ghi nhận ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md) | Chờ xác nhận |
+| 31/12 | Lê Phạm Quang Khánh | Rà chi phí và tài nguyên trên AWS Console, dừng EC2 đang chạy và kiểm tra lại trạng thái | EC2 `Stopped`; Cost Explorer và Console Home chưa khớp; [ghi nhận ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md) | Chờ xác nhận |
 
 ## 4. Minh chứng
 
@@ -81,7 +81,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [Kết quả kết nối TLS khi RDS đang chạy](evidence/aws-2026-12-30-end-to-end.png), [ảnh Console trạng thái RDS dừng cuối](evidence/aws-2026-12-30-rds-stopped-final.jpg), [transcript cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
 - [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
 - [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
-- [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận phân biệt EC2 `Stopped`, RDS không có DB instance hiển thị và số liệu chi phí chưa khớp.
+- [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận phân biệt EC2 `Stopped`, RDS `database-1` `Stopped temporarily` và số liệu chi phí chưa khớp.
 
 ## 5. Triển khai và cách tái lập
 
@@ -93,7 +93,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
-| 1 | Đã kiểm tra cleanup ngày 31/12 | EC2 `Stopped`, RDS dashboard hiển thị 0 DB instances, không ghi thành trạng thái stopped |
+| 1 | Đã kiểm tra cleanup ngày 31/12 | EC2 `Stopped`, RDS `database-1` `Stopped temporarily` |
 | 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
 | 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
 | 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
@@ -106,4 +106,4 @@ Workload scenario tương đương đã được chạy bằng Q5 với bốn wo
 
 ## 8. Hỗ trợ AI
 
-Trong tuần 4, AI được dùng để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch và troubleshooting trong lúc kiểm tra môi trường AWS, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
+Trong tuần 4, AI được dùng để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.

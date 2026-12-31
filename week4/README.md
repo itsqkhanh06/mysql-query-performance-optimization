@@ -4,9 +4,9 @@ Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các 
 
 ## Cập nhật ngày 31/12/2026
 
-Khánh rà trạng thái tài nguyên và chi phí trên AWS Console ở `us-east-1`. EC2 `i-0dc324b919a49930a` được tìm thấy đang chạy, gửi lệnh stop và xác nhận sau đó chuyển sang `Stopped`. RDS dashboard hiện hiển thị 0 DB instances; vì vậy ghi nhận hôm nay không khẳng định RDS đang ở trạng thái `Stopped temporarily`.
+Khánh rà trạng thái tài nguyên và chi phí trên AWS Console ở `us-east-1`. EC2 `i-0dc324b919a49930a` được tìm thấy đang chạy, gửi lệnh stop và xác nhận sau đó chuyển sang `Stopped`. Sau khi danh sách RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh trạng thái cuối được lưu tại [minh chứng RDS](evidence/aws-2026-12-31-rds-stopped-final.jpg).
 
-Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở chế độ net unblended lẫn unblended, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận, gồm [ảnh Console EC2 `Stopped`](evidence/aws-2026-12-31-ec2-stopped.jpg), nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở chế độ net unblended lẫn unblended, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận, gồm [ảnh Console EC2 `Stopped`](evidence/aws-2026-12-31-ec2-stopped.jpg) và [ảnh RDS `Stopped temporarily`](evidence/aws-2026-12-31-rds-stopped-final.jpg), nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
 
 Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hiện có vẫn là bản chuẩn bị, không được tính là video hoàn thành.
 
@@ -45,12 +45,12 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Kết nối TLS, 1.000.000 dòng, index, cấu hình RDS, dashboard/log group và SG được kiểm tra ngày 30/12; ngày 31/12 EC2 được xác nhận `Stopped`, RDS dashboard hiển thị 0 DB instances |
+| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Kết nối TLS, 1.000.000 dòng, index, cấu hình RDS, dashboard/log group và SG được kiểm tra ngày 30/12; ngày 31/12 EC2 được xác nhận `Stopped`, RDS `database-1` được xác nhận `Stopped temporarily` |
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
-| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS không có DB instance hiển thị ngày 31/12. Console Home báo $2.40, Cost Explorer báo -$0.00 ở cả unblended và net unblended, chưa chốt được chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS `database-1` `Stopped temporarily` ngày 31/12. Console Home báo $2.40, Cost Explorer báo -$0.00 ở cả unblended và net unblended, chưa chốt được chi phí cuối kỳ |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
@@ -60,11 +60,11 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 
 | Hạng mục | Điều kiện hoàn tất | Bằng chứng cần có | Trạng thái |
 |---|---|---|---|
-| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Ngày 30/12 đã kiểm tra TLS, workload serial và 4-worker, slow-query log, dashboard graphs/log table, metrics CLI và SG. Ngày 31/12 EC2 đã dừng; RDS dashboard hiển thị 0 DB instances |
+| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Ngày 30/12 đã kiểm tra TLS, workload serial và 4-worker, slow-query log, dashboard graphs/log table, metrics CLI và SG. Ngày 31/12 EC2 `Stopped`, RDS `database-1` `Stopped temporarily` |
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng và workload Q5 tương đương: 4 workers × 5 lượt, output khớp. Sysbench/throughput kéo dài chưa chạy; giới hạn được ghi rõ |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Ngày 30/12 xác nhận TLS, Enhanced Monitoring tắt, PI tắt, RDS private, RDS inbound 3306 chỉ từ EC2 client SG, dashboard widgets/log rows và metrics CPU có dữ liệu; connections average là 0,0 trong các phút 10:00–10:05 UTC |
-| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 `Stopped`, RDS dashboard không liệt kê DB instance, Console Home và Cost Explorer chưa khớp số tháng 12 |
+| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 `Stopped`, RDS `database-1` `Stopped temporarily`, Console Home và Cost Explorer chưa khớp số tháng 12 |
 | Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
 
@@ -76,7 +76,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | 28/12 | Kiểm tra EC2/RDS, TLS, security group và log path | Chạy baseline workload, xác nhận dữ liệu và thử sysbench | Baseline, trạng thái môi trường và giới hạn |
 | 29/12 | Rà CloudWatch dashboard/log group, alarm nếu phù hợp phạm vi lab, template và tags | Đo Q2–Q10, so EXPLAIN, thời gian và tính đúng trước/sau | Bảng đủ Q1–Q10, có index/phương pháp, EXPLAIN, median, mức cải thiện và kiểm tra output; hoàn tất 10/10 |
 | 30/12 | Phối hợp chạy kiểm thử tích hợp AWS, xử lý cấu hình | Chạy lại workload, đối chiếu slow log/EXPLAIN | Bằng chứng E2E và lỗi đã xử lý |
-| 31/12 | Rà chi phí và tài nguyên, thu bằng chứng trước cleanup | Rà nội dung kỹ thuật và hoàn thiện kịch bản demo | Cập nhật trạng thái/chi phí đã xác minh; video để thực hiện sau |
+| 31/12 | Rà chi phí và tài nguyên, thu bằng chứng trước cleanup | Rà nội dung kỹ thuật, xác nhận trạng thái cuối RDS và lưu minh chứng | EC2 `Stopped`, RDS `Stopped temporarily`, cập nhật chi phí khả dụng; video để thực hiện sau |
 | 01/01 | Rà IaC, sơ đồ, README và Git | Rà báo cáo, worklog, kết quả và video | Gói bàn giao cuối, mỗi commit/push theo đúng tài khoản người phụ trách |
 
 Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp xỉ 9 giờ/người. Worklog phải phản ánh giờ thực tế, tối thiểu 8 giờ mỗi người.
