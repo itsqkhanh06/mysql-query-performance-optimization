@@ -6,7 +6,7 @@ Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các 
 
 Khánh rà trạng thái tài nguyên và chi phí trên AWS Console ở `us-east-1`. EC2 `i-0dc324b919a49930a` được tìm thấy đang chạy, gửi lệnh stop và xác nhận sau đó chuyển sang `Stopped`. RDS dashboard hiện hiển thị 0 DB instances; vì vậy ghi nhận hôm nay không khẳng định RDS đang ở trạng thái `Stopped temporarily`.
 
-Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở chế độ net unblended lẫn unblended, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận và giới hạn xác minh nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở chế độ net unblended lẫn unblended, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận, gồm [ảnh Console EC2 `Stopped`](evidence/aws-2026-12-31-ec2-stopped.jpg), nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
 
 Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hiện có vẫn là bản chuẩn bị, không được tính là video hoàn thành.
 
