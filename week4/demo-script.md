@@ -20,5 +20,5 @@ Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. T
 2. Kiểm tra đúng account và region, chỉ khởi động tài nguyên cần cho demo.
 3. Chuẩn bị sẵn tab CloudWatch, RDS/EC2, repo và các transcript; tránh để credential hoặc thông tin riêng tư lọt vào khung hình.
 4. Không sửa đầu ra AWS trong video. Có thể cắt phần chờ tải trang, nhưng không cắt mất ngữ cảnh kết quả.
-5. Trước đoạn cleanup, refresh danh sách EC2/RDS và nêu đúng trạng thái hiện thời. Lần kiểm tra ngày 31/12/2026, EC2 `i-0dc324b919a49930a` ở `Stopped`, còn RDS dashboard không liệt kê DB instance.
+5. Trước đoạn cleanup, refresh danh sách EC2/RDS và nêu đúng trạng thái hiện thời. Lần kiểm tra ngày 31/12/2026, EC2 `i-0dc324b919a49930a` ở `Stopped`, RDS `database-1` ở `Stopped temporarily`; tham chiếu [ảnh EC2](evidence/aws-2026-12-31-ec2-stopped.jpg) và [ảnh RDS](evidence/aws-2026-12-31-rds-stopped-final.jpg).
 6. Video demo được để quay sau; kịch bản này chưa phải video hoàn thành.
