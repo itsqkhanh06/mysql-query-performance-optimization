@@ -19,6 +19,7 @@
 | SQL, TLS, row count và slow log | [`quytchin-sql-tls-rowcount-slowlog-2026-12-30.md`](quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | TLS, 1.000.000 dòng, cấu hình slow log và probe được ghi nhận; probe không tính là benchmark |
 | Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
+| Kiểm tra chi phí và cleanup 31/12 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md) | EC2 chuyển sang `Stopped`; RDS dashboard không liệt kê DB instance; Cost Explorer và Console Home hiển thị số khác nhau, chưa chốt chi phí cuối kỳ |
 
 ## Cách đọc bộ minh chứng
 
