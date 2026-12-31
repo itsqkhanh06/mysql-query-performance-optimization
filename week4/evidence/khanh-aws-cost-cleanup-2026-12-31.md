@@ -9,12 +9,12 @@
 - EC2 instance `i-0dc324b919a49930a` (`t3.micro`) was found `Running`. A normal stop was requested. The EC2 Instances page subsequently showed the instance as `Stopped`.
 - RDS dashboard showed `0` DB instances in `us-east-1`; no live RDS instance was available to verify as stopped during this review.
 - AWS Console Home showed current-month cost of `$2.40` and forecast data unavailable.
-- Cost Explorer was set to 2026-12-01 through 2026-12-31, monthly granularity, grouped by service, and displayed `-$0.00` net unblended total. The page states that current-period charges are estimates and can differ from the final statement.
+- Cost Explorer was set to 2026-12-01 through 2026-12-31, monthly granularity, grouped by service. Both `Net unblended costs` and `Unblended costs` displayed `-$0.00`. The page states that current-period charges are estimates and can differ from the final statement.
 - The Learner Lab header showed `$2.4 of $50` used.
 
 ## Interpretation
 
-The Cost Explorer total and Console Home amount did not match during this check. The available console view therefore does not establish a final December cost. The RDS page showed no DB instances, so this check does not establish a stopped RDS state. EC2 cleanup is verified as `Stopped` after the stop request.
+Cost Explorer remained at `-$0.00` after switching from net unblended to unblended costs, while Console Home showed `$2.40`. The available console view therefore does not establish a final December cost. The RDS page showed no DB instances, so this check does not establish a stopped RDS state. EC2 cleanup is verified as `Stopped` after the stop request.
 
 ## Evidence limitation
 

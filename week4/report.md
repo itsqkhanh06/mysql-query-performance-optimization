@@ -20,13 +20,13 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
 | Sysbench throughput kéo dài | Sysbench chưa chạy; Q5 bốn worker là workload scenario ngắn thay thế | Giới hạn được ghi rõ |
-| Chi phí cuối kỳ | Ngày 31/12 Console Home hiển thị $2.40, Cost Explorer hiển thị -$0.00 net unblended | Chưa khớp; chưa xác định chi phí cuối kỳ |
+| Chi phí cuối kỳ | Ngày 31/12 Console Home hiển thị $2.40, Cost Explorer hiển thị -$0.00 ở cả unblended và net unblended | Chưa khớp; chưa xác định chi phí cuối kỳ |
 | Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
 ### Cập nhật kiểm tra ngày 31/12/2026
 
-EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. RDS dashboard ở `us-east-1` hiển thị 0 DB instances; báo cáo không dùng ghi nhận cũ `Stopped temporarily` để mô tả trạng thái hôm nay. Console Home hiện `$2.40` cho current month, trong khi Cost Explorer của tháng 12 hiển thị `-$0.00` net unblended và không có forecast. Vì hai màn hình chưa khớp, chi phí cuối kỳ chưa được xác định. Chi tiết tại [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. RDS dashboard ở `us-east-1` hiển thị 0 DB instances; báo cáo không dùng ghi nhận cũ `Stopped temporarily` để mô tả trạng thái hôm nay. Console Home hiện `$2.40` cho current month, trong khi Cost Explorer của tháng 12 hiển thị `-$0.00` ở cả chế độ unblended lẫn net unblended và không có forecast. Vì hai màn hình chưa khớp, chi phí cuối kỳ chưa được xác định. Chi tiết tại [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
 
 Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản có sẵn không được tính là video đã hoàn tất.
 
@@ -97,7 +97,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 | 2 | Rà report, query inventory, sơ đồ và evidence index cùng nhau | Số liệu khớp transcript mới nhất, liên kết mở đúng |
 | 3 | Thành viên bổ sung giờ worklog thực tế | Có ngày, nội dung và thời lượng được chính thành viên xác nhận |
 | 4 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày cấu hình, truy vấn trước/sau, CloudWatch và cleanup |
-| 5 | Đối chiếu chi phí khi AWS cập nhật | Ngày 31/12 Console Home hiển thị $2.40, Cost Explorer hiển thị -$0.00 net unblended; chưa chốt chi phí cuối kỳ |
+| 5 | Đối chiếu chi phí khi AWS cập nhật | Ngày 31/12 Console Home hiển thị $2.40, Cost Explorer hiển thị -$0.00 ở cả unblended và net unblended, chưa chốt chi phí cuối kỳ |
 | 6 | Push phần việc theo đúng tài khoản GitHub phụ trách | Commit chứa nội dung liên quan, remote khớp local |
 
 ## 7. Giới hạn hiện tại

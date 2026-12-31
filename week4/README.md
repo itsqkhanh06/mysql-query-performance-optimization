@@ -6,7 +6,7 @@ Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các 
 
 Khánh rà trạng thái tài nguyên và chi phí trên AWS Console ở `us-east-1`. EC2 `i-0dc324b919a49930a` được tìm thấy đang chạy, gửi lệnh stop và xác nhận sau đó chuyển sang `Stopped`. RDS dashboard hiện hiển thị 0 DB instances; vì vậy ghi nhận hôm nay không khẳng định RDS đang ở trạng thái `Stopped temporarily`.
 
-Cost Explorer trong khoảng 01–31/12/2026 hiển thị tổng net unblended `-$0.00`, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận và giới hạn xác minh nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở chế độ net unblended lẫn unblended, còn Console Home hiển thị current-month `$2.40` và forecast không khả dụng. Hai màn hình chưa khớp nhau nên chưa chốt được chi phí cuối kỳ. Ghi nhận và giới hạn xác minh nằm tại [kiểm tra AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
 
 Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hiện có vẫn là bản chuẩn bị, không được tính là video hoàn thành.
 
@@ -50,7 +50,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
 | Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
-| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS không có DB instance hiển thị ngày 31/12. Console Home báo $2.40, Cost Explorer báo -$0.00 net unblended, chưa chốt được chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS không có DB instance hiển thị ngày 31/12. Console Home báo $2.40, Cost Explorer báo -$0.00 ở cả unblended và net unblended, chưa chốt được chi phí cuối kỳ |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
 | Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
 
