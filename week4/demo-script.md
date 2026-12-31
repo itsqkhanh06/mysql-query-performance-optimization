@@ -11,8 +11,8 @@ Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. T
 | 4:50–5:40 | Trình bày workload 4 workers × 5 lượt, giải thích đây là phép thử ngắn | `quytchin-concurrent-load-2026-12-30.md` |
 | 5:40–6:50 | Mở CloudWatch dashboard và slow-query event, chỉ ra CPU/kết nối/latency | Dashboard và evidence CloudWatch ngày 30/12 |
 | 6:50–7:30 | Rà security và IaC: TLS, DB SG source, monitoring settings, LabRole, dashboard stack | Evidence security và CloudFormation |
-| 7:30–8:10 | Nêu giới hạn: sysbench chưa chạy, metric connection theo phút, worklog/cost cần chốt | Báo cáo tuần 4 |
-| 8:10–8:40 | Xác nhận cleanup cuối phiên trên AWS Console/CLI | Chỉ quay sau khi đã kiểm tra trạng thái thật |
+| 7:30–8:10 | Nêu giới hạn: sysbench chưa chạy, metric connection theo phút, worklog chưa xác nhận và số cost trên hai màn hình chưa khớp | Báo cáo tuần 4 và ghi nhận Cost Explorer mới nhất |
+| 8:10–8:40 | Kiểm tra rồi trình bày đúng trạng thái EC2/RDS đang hiển thị tại thời điểm quay | Chỉ nêu `Stopped` hoặc `Stopped temporarily` nếu Console đang hiển thị đúng trạng thái đó; nếu không có DB instance thì nói rõ |
 
 ## Trước khi quay
 
@@ -20,4 +20,5 @@ Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. T
 2. Kiểm tra đúng account và region, chỉ khởi động tài nguyên cần cho demo.
 3. Chuẩn bị sẵn tab CloudWatch, RDS/EC2, repo và các transcript; tránh để credential hoặc thông tin riêng tư lọt vào khung hình.
 4. Không sửa đầu ra AWS trong video. Có thể cắt phần chờ tải trang, nhưng không cắt mất ngữ cảnh kết quả.
-5. Cuối video, quay trạng thái EC2/RDS đã dừng nếu cleanup hoàn tất. Chưa có video được tạo tại thời điểm viết kịch bản này.
+5. Trước đoạn cleanup, refresh danh sách EC2/RDS và nêu đúng trạng thái hiện thời. Lần kiểm tra ngày 31/12/2026, EC2 `i-0dc324b919a49930a` ở `Stopped`, còn RDS dashboard không liệt kê DB instance.
+6. Video demo được để quay sau; kịch bản này chưa phải video hoàn thành.
