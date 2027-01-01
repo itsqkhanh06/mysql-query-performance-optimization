@@ -12,6 +12,8 @@ Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hi
 
 ## Bổ sung kiểm tra AWS ngày 01/01/2027
 
+Đã thử bổ sung sysbench/throughput trong Learner Lab. RDS mất hơn 10 phút mới chuyển từ `starting` qua `configuring-enhanced-monitoring` sang `available`; trên EC2 Amazon Linux 2023, `sudo dnf install -y sysbench` thất bại vì repo mặc định không có gói (`No match for argument: sysbench`). Không có benchmark sysbench hay TPS/QPS mới. EC2 đã được xác nhận dừng, RDS đã nhận lệnh dừng sau khi lên `available`. Chi tiết: [lần thử sysbench/throughput](evidence/sysbench-throughput-attempt-2027-01-01.md).
+
 Trong phiên Learner Lab ở `us-east-1`, EC2 dùng `LabInstanceProfile` và SSM báo `Online`. RDS MySQL 8.4.13 là private, Enhanced Monitoring tắt, và API orderable options xác nhận Performance Insights không được hỗ trợ trên cấu hình `db.t3.micro` này. Truy vấn `COUNT(*)` trực tiếp xác nhận đúng 1.000.000 dòng; hai composite index và TLS `TLS_AES_256_GCM_SHA384` cũng được xác minh.
 
 CloudFormation stack và dashboard vẫn tồn tại. Slow-query log group có tags `Project`/`Owner` và retention 30 ngày. Probe `SELECT SLEEP(3) AS log_probe` chạy qua SSM thành công và xuất hiện trong CloudWatch lúc 05:13:41 UTC với `Query_time=3.000286`. CLI lúc 05:19:02 UTC xác nhận EC2 và RDS đều `stopped`. Transcript tại [AWS verification ngày 01/01](evidence/aws-verification-2027-01-01.md).
@@ -55,7 +57,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Stack/dashboard còn tồn tại; probe `SELECT SLEEP(3)` xuất hiện trong slow-query log lúc 05:13:41 UTC; tags và retention 30 ngày đã xác minh. Enhanced Monitoring tắt; orderable options báo PI không được hỗ trợ trên lớp DB hiện tại |
-| Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
+| Sysbench hoặc workload tương đương | Workload Q5 ngắn đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp. Đã thử cài sysbench ngày 01/01 nhưng gói vắng trong repo Amazon Linux 2023 mặc định; không có lượt throughput kéo dài hoặc số đo mới |
 | Chi phí cuối kỳ và dọn tài nguyên | Ngày 01/01, EC2/RDS `stopped` lúc 05:19:02 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867`; Console Home `$2.40` là hiển thị ở thời điểm khác |
 | Báo cáo, sơ đồ và kịch bản demo | Nội dung đã hoàn thiện tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo được nhóm quay sau |
 | Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) chia đầu việc theo ngày và vai trò; Khánh 12,3 giờ, Chiến 12,0 giờ, đều trên mức tối thiểu 8 giờ |

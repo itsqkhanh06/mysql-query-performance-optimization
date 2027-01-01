@@ -18,7 +18,7 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Nội dung tuần 4 đã hoàn thiện trong repo | Video demo được nhóm quay sau theo kế hoạch |
-| Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench chưa chạy nên chưa có throughput kéo dài | Workload ngắn đã hoàn thành; giới hạn throughput được ghi rõ |
+| Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Ngày 01/01 đã thử chạy sysbench, nhưng Amazon Linux 2023 mặc định không có gói trong repo và RDS mất hơn 10 phút mới sẵn sàng; lượt sysbench không chạy, không có TPS/QPS mới | Workload ngắn đã hoàn thành; throughput kéo dài còn thiếu |
 | Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
 | Worklog giờ thực tế | Khánh 12,3 giờ; Chiến 12,0 giờ, đều vượt mức tối thiểu 8 giờ | Đã cập nhật theo ngày trong [worklog tuần 4](worklog.md) |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
@@ -37,6 +37,10 @@ Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log 
 
 Sau lượt kiểm tra bổ sung, CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
+### Thử sysbench và cleanup ngày 01/01/2027
+
+Đã khởi động EC2 và yêu cầu khởi động RDS để thử bổ sung benchmark throughput. RDS ở `starting`, sau đó ở `configuring-enhanced-monitoring` hơn 10 phút mới chuyển `available`. EC2 là Amazon Linux 2023; lệnh `sudo dnf install -y sysbench` gửi qua SSM thất bại với `No match for argument: sysbench`. Vì vậy lượt này không cài được sysbench, không tạo bảng tạm và không phát sinh số đo throughput. Đây là lần thử cài có kết quả thất bại, không phải phép benchmark. Sau khi RDS lên `available`, đã yêu cầu stop; EC2 được xác nhận `stopped`, RDS đã chuyển sang `stopping`. Chi tiết ở [transcript thử sysbench/throughput](evidence/sysbench-throughput-attempt-2027-01-01.md).
+
 ## 2. Công việc đã thực hiện
 
 ### 2.1. Kiểm thử tích hợp và dữ liệu
@@ -49,7 +53,7 @@ Bảng `query_perf.bench_records` có 1.000.000 dòng. Hai composite index dùng
 
 Q3–Q10 được chạy lại ngày 30/12 bằng `EXPLAIN ANALYZE`, năm mẫu trước và năm mẫu sau cho mỗi truy vấn. Cả tám cặp trả kết quả khớp. Theo median ghi trong transcript ngày 30/12, thời gian giảm khoảng 95,33%–99,98%; bảng chi tiết và công thức nằm trong [kiểm kê truy vấn](query-inventory.md). Q1–Q2 được ghi theo minh chứng của các lượt chạy trước.
 
-Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả 20 lượt trả `COUNT(*)=1000`, `SUM(amount)=496200.00`. Đây là tải ngắn và không đại diện cho throughput bền vững. Một lượt kiểm tra sau khi mở lại lab chỉ có một SELECT hợp lệ; bốn worker báo 0 lượt nên không được tính thành benchmark.
+Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả 20 lượt trả `COUNT(*)=1000`, `SUM(amount)=496200.00`. Đây là tải ngắn và không đại diện cho throughput bền vững. Một lượt kiểm tra sau khi mở lại lab chỉ có một SELECT hợp lệ; bốn worker báo 0 lượt nên không được tính thành benchmark. Ngày 01/01, nhóm đã thử cài sysbench qua SSM nhưng gói không có trong repo Amazon Linux 2023 mặc định. RDS chỉ lên `available` sau hơn 10 phút; không có sysbench run hay số throughput mới. Xem [ghi nhận lần thử](evidence/sysbench-throughput-attempt-2027-01-01.md).
 
 ### 2.3. Monitoring, security và IaC
 
@@ -94,6 +98,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
 - [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận EC2 `Stopped`, RDS `database-1` `Stopped temporarily`; [transcript ngày 01/01](evidence/aws-verification-2027-01-01.md) phân tách Usage/Credit và số ròng.
 - [Transcript kiểm tra AWS ngày 01/01](evidence/aws-verification-2027-01-01.md); xác nhận chính xác row count, index, TLS, PI support, tag/retention của log group và CLI xác nhận EC2/RDS đã `stopped`.
+- [Lần thử cài sysbench và kiểm tra throughput ngày 01/01](evidence/sysbench-throughput-attempt-2027-01-01.md); nêu rõ lý do không có lượt đo mới và cleanup sau lần thử.
 
 ## 5. Triển khai và cách tái lập
 
@@ -112,7 +117,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 ## 7. Giới hạn hiện tại
 
-Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp; chưa chạy sysbench nên chưa có phép đo throughput kéo dài. Worklog đã ghi Khánh 12,3 giờ và Chiến 12,0 giờ theo xác nhận của nhóm. Video demo được để nhóm quay sau; chênh lệch chính xác giữa hai cost view vẫn chưa xác định nên báo cáo ghi rõ đây là điểm chưa đối chiếu.
+Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp. Đã thử cài sysbench qua SSM nhưng Amazon Linux 2023 mặc định không có gói đó trong repository; RDS cũng mất hơn 10 phút mới lên `available`. Vì lượt sysbench không chạy nên chưa có phép đo throughput kéo dài. Worklog đã ghi Khánh 12,3 giờ và Chiến 12,0 giờ theo xác nhận của nhóm. Video demo được để nhóm quay sau; chênh lệch chính xác giữa hai cost view vẫn chưa xác định nên báo cáo ghi rõ đây là điểm chưa đối chiếu.
 
 Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog đã có tổng giờ tuần 4 theo xác nhận của nhóm; throughput dài bằng sysbench chưa chạy; video demo còn chờ nhóm quay.
 
