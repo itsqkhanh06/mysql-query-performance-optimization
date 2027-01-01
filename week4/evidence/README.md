@@ -21,15 +21,15 @@
 | Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
 | Kiểm tra chi phí và cleanup 31/12–01/01 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md), [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md), [`aws-2026-12-31-ec2-stopped.jpg`](aws-2026-12-31-ec2-stopped.jpg), [`quytchin-rds-stopped-final-2026-12-31.md`](quytchin-rds-stopped-final-2026-12-31.md), [`aws-2026-12-31-rds-stopped-final.jpg`](aws-2026-12-31-rds-stopped-final.jpg) | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer tách Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867` |
-| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention, slow-query event mới lúc 05:13:41 UTC và EC2/RDS `stopped` lúc 05:19:02 UTC |
-| Thử sysbench/throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Ghi nhận lệnh cài sysbench không tìm thấy gói trên Amazon Linux 2023, RDS khởi động chậm, không có số benchmark mới và trạng thái cleanup |
+| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention và slow-query event lúc 05:13:41 UTC; sau lượt benchmark bổ sung EC2/RDS đã `stopped` lúc 06:57:38 UTC |
+| Sysbench throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Sysbench 1.1.0, workload read-only 60 giây, TPS/QPS/latency, TLS và cleanup bảng thử |
 
 ## Cách đọc bộ minh chứng
 
 - Transcript có thể kiểm tra lại; ảnh minh họa các trang AWS Console/CloudShell tương ứng.
 - Kết quả ngày 29/12 và 30/12 được giữ riêng. Bảng tổng hợp dùng lượt chạy Q3–Q10 mới nhất ngày 30/12.
-- Workload Q5 bốn worker là phép thử ngắn; không dùng nó thay cho benchmark throughput kéo dài.
-- Lần thử sysbench ngày 01/01 thất bại khi cài gói từ repository mặc định; transcript không đại diện cho workload và không có TPS/QPS mới.
+- Workload Q5 bốn worker là phép thử ngắn; Sysbench là lượt đo throughput riêng.
+- Sysbench 1.1.0 đã chạy 60 giây sau khi đồng bộ binary và Lua scripts build từ GitHub; chỉ kết quả run sạch được ghi nhận.
 - `quytchin-rds-q5-post-start-validation-2026-12-30.md` là một truy vấn đọc dữ liệu sau khi mở lab, không phải lượt benchmark đồng thời.
 - `aws-verification-2027-01-01.md` ghi lần lọc đầu trả rỗng và lần probe tiếp theo có event CloudWatch sau độ trễ ingest; trạng thái cleanup sau đó được xác nhận bằng CLI.
 - Tệp ảnh raw hoặc ảnh chưa được liên kết trong nội dung báo cáo không được xem là bằng chứng kết quả mới.
