@@ -34,9 +34,9 @@ Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản
 
 Trong Learner Lab, EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile` và SSM báo `Online`. RDS `database-1` là MySQL 8.4.13, lớp `db.t3.micro`, private và `available` trước cleanup. Truy vấn `COUNT(*)` trực tiếp trả đúng `1.000.000` dòng; hai composite index trên `bench_records` hiện diện. Phiên SQL xác nhận TLS `TLS_AES_256_GCM_SHA384`. Enhanced Monitoring vẫn tắt. Với engine/version/class/region hiện tại, API orderable options trả `SupportsPerformanceInsights=False`.
 
-Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lệnh probe `SELECT SLEEP(2)` chạy thành công, nhưng lần lọc log sau probe trả mảng rỗng; vì vậy lần chạy hôm nay không được ghi là event đã đến CloudWatch. Minh chứng cũ có event ngày 30/12 vẫn được giữ ở phần trên. Transcript mới tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lần lọc đầu sau `SELECT SLEEP(2)` trả rỗng; sau đó probe `SELECT SLEEP(3) AS log_probe` chạy thành công qua SSM và CloudWatch ghi event lúc `05:13:41 UTC`, `Query_time=3.000286`. Kết quả này xác nhận slow-query log đến CloudWatch sau độ trễ ingest. Transcript tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
-Sau kiểm tra, lệnh stop được gửi cho cả EC2 và RDS. AWS ghi event `DB instance stopped` lúc 04:47:13 UTC; lần kiểm tra CLI lúc 04:51:33 UTC xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+Sau lượt kiểm tra bổ sung, CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ## 2. Công việc đã thực hiện
 
@@ -111,7 +111,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế chưa được xác nhận và video demo còn thiếu theo kế hoạch; chênh lệch chính xác giữa hai cost view cũng chưa xác định. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
-Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. CLI xác nhận EC2 và RDS đều `stopped`; event RDS ghi `DB instance stopped` lúc 04:47:13 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
+Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
 
 ## 8. Hỗ trợ AI
 

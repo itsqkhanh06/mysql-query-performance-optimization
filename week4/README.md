@@ -14,7 +14,7 @@ Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hi
 
 Trong phiên Learner Lab ở `us-east-1`, EC2 dùng `LabInstanceProfile` và SSM báo `Online`. RDS MySQL 8.4.13 là private, Enhanced Monitoring tắt, và API orderable options xác nhận Performance Insights không được hỗ trợ trên cấu hình `db.t3.micro` này. Truy vấn `COUNT(*)` trực tiếp xác nhận đúng 1.000.000 dòng; hai composite index và TLS `TLS_AES_256_GCM_SHA384` cũng được xác minh.
 
-CloudFormation stack và dashboard vẫn tồn tại. Slow-query log group đã có tags `Project`/`Owner` và retention 30 ngày. Probe `SELECT SLEEP(2)` chạy thành công ở DB, nhưng lần lọc CloudWatch Logs sau đó trả về rỗng nên probe mới chưa chứng minh được log delivery. AWS ghi RDS stopped lúc 04:47:13 UTC; CLI lúc 04:51:33 UTC xác nhận EC2 và RDS đều `stopped`. Transcript tại [AWS verification ngày 01/01](evidence/aws-verification-2027-01-01.md).
+CloudFormation stack và dashboard vẫn tồn tại. Slow-query log group có tags `Project`/`Owner` và retention 30 ngày. Probe `SELECT SLEEP(3) AS log_probe` chạy qua SSM thành công và xuất hiện trong CloudWatch lúc 05:13:41 UTC với `Query_time=3.000286`. CLI lúc 05:19:02 UTC xác nhận EC2 và RDS đều `stopped`. Transcript tại [AWS verification ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ## Cập nhật ngày 30/12/2026
 

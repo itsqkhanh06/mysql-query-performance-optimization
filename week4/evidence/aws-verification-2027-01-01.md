@@ -26,7 +26,7 @@ CloudShell UTC clock at the start of the session: `2027-01-01 04:34:35 UTC`.
 | Dashboard tags | `Project=mysql-query-performance-optimization`, `Owner=student-team` |
 | Slow-query log group tags | Added and verified the same `Project` and `Owner` tags |
 | Slow-query log retention | Set to 30 days; `StoredBytes=5138` |
-| Slow-query probe | `SELECT SLEEP(2)` returned successfully through SSM, but a subsequent `filter-log-events` query returned `[]`. This probe is not evidence of a newly delivered CloudWatch event. Earlier dated CloudWatch event evidence remains in the 30/12 transcript and image. |
+| Slow-query probe | The first `SELECT SLEEP(2)` returned through SSM, but its first log query returned `[]`. A follow-up `SELECT SLEEP(3) AS log_probe` completed through SSM with `Status=Success` and output `log_probe` / `0`; CloudWatch later recorded it at `2027-01-01T05:13:41.006139Z` with `Query_time=3.000286`. This confirms slow-query delivery to CloudWatch after ingest delay. |
 | Cost Explorer, Dec 2026 | Grouping by record type returned Usage `2.6519500061 USD` and Credit `-2.6519519928 USD`, leaving `-0.0000019867 USD` across unblended, net unblended, and amortized totals. Usage-only grouping by service reported RDS `1.5060115875 USD`, AmazonCloudWatch `0.6666903284 USD`, EC2 - Other `0.3010777142 USD`, EC2 Compute `0.119640456 USD`, VPC `0.05813472 USD`, KMS `0.000249 USD`, S3 `0.0001212 USD`, Secrets Manager `0.000005 USD`, and CloudWatch Events `0.00002 USD`. This explains why the Cost Explorer net is near zero after credits. The exact earlier Console Home `$2.40` versus Cost Explorer Usage `$2.65195` difference is not reconciled; the Home display was a point-in-time current-month figure and is not the same metric/cutoff. |
 
 ## CLI transcript summary
@@ -60,8 +60,16 @@ aws logs list-tags-for-resource --resource-arn arn:aws:logs:us-east-1:6374232729
 Owner: student-team
 Project: mysql-query-performance-optimization
 
-aws logs filter-log-events --log-group-name /aws/rds/instance/database-1/slowquery --limit 10
-[] (after today's SLEEP(2) probe)
+aws ssm send-command --instance-ids i-0dc324b919a49930a --document-name AWS-RunShellScript
+--parameters 'commands=["mysql --defaults-extra-file=/home/ec2-user/.my.cnf -e \"SELECT SLEEP(3) AS log_probe\""]'
+CommandId: 30475aa1-5757-493c-88fc-55eaaf632efc
+
+aws ssm get-command-invocation --command-id 30475aa1-5757-493c-88fc-55eaaf632efc --instance-id i-0dc324b919a49930a
+Status: Success
+Output: log_probe / 0
+
+aws logs filter-log-events --log-group-name /aws/rds/instance/database-1/slowquery --start-time 1798757315089
+Event: 2027-01-01T05:13:41.006139Z, Query_time=3.000286, SELECT SLEEP(3) AS log_probe
 
 aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2027-01-01 --granularity MONTHLY --metrics UnblendedCost NetUnblendedCost AmortizedCost
 UnblendedCost: -0.0000019867 USD
@@ -106,4 +114,22 @@ RDS database-1: stopped
 ```
 
 Both resources are confirmed stopped. The final status and the RDS stop event are recorded in this transcript.
+
+## Recheck after Learner Lab was reopened
+
+The Console tab from the earlier session had expired. Following the established sequence (`Start Lab` → wait for ready → `AWS`) opened a fresh Console session in account `637423272984`, region `us-east-1`. EC2 and RDS were started for the SSM/MySQL/CloudWatch probe, then stop requests were sent to both.
+
+```text
+aws rds stop-db-instance --db-instance-identifier database-1
+Status: stopping
+aws ec2 stop-instances --instance-ids i-0dc324b919a49930a
+State: stopping
+
+Final CLI check at 2027-01-01 05:19:02 UTC
+AWS account: 637423272984
+EC2 i-0dc324b919a49930a: stopped
+RDS database-1: stopped
+```
+
+The follow-up CloudWatch event and final stopped states supersede the earlier empty log query and the earlier 04:51 status snapshot.
 
