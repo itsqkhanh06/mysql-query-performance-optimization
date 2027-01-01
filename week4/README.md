@@ -6,7 +6,7 @@ Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các 
 
 Khánh rà trạng thái tài nguyên và chi phí trên AWS Console ở `us-east-1`. EC2 `i-0dc324b919a49930a` được tìm thấy đang chạy, gửi lệnh stop và xác nhận sau đó chuyển sang `Stopped`. Sau khi danh sách RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh trạng thái cuối được lưu tại [minh chứng RDS](evidence/aws-2026-12-31-rds-stopped-final.jpg).
 
-Cost Explorer kỳ tháng 12/2026 tách Usage `$2.6519500061` và Credit `-$2.6519519928`, để lại số ròng `-$0.0000019867` (xấp xỉ $0 sau credit). Phí sử dụng lớn nhất là RDS `$1.5060` và CloudWatch `$0.6667`. Console Home từng hiển thị current-month `$2.40` ở thời điểm khác; đây không phải số ròng sau credit. Ghi nhận chi tiết nằm tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md), cùng [ảnh Console EC2 `Stopped`](evidence/aws-2026-12-31-ec2-stopped.jpg) và [ảnh RDS `Stopped temporarily`](evidence/aws-2026-12-31-rds-stopped-final.jpg).
+Cost Explorer kỳ tháng 12/2026 tách Usage `$2.6519500061` và Credit `-$2.6519519928`, để lại số ròng `-$0.0000019867` (xấp xỉ $0 sau credit). Phí sử dụng lớn nhất là RDS `$1.5060` và CloudWatch `$0.6667`. Console Home từng hiển thị current-month `$2.40` ở thời điểm khác; chênh lệch chính xác so với Usage Cost Explorer chưa đối chiếu được. Ghi nhận chi tiết nằm tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md), cùng [ảnh Console EC2 `Stopped`](evidence/aws-2026-12-31-ec2-stopped.jpg) và [ảnh RDS `Stopped temporarily`](evidence/aws-2026-12-31-rds-stopped-final.jpg).
 
 Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hiện có vẫn là bản chuẩn bị, không được tính là video hoàn thành.
 
@@ -22,7 +22,7 @@ Theo luồng đã dùng trong các phiên trước, Learner Lab được mở b�
 
 - Kết nối MySQL từ EC2 qua TCP/3306 thành công, phiên làm việc xác nhận TLS `TLS_AES_256_GCM_SHA384`.
 - Xác nhận bảng `query_perf.bench_records` có 1.000.000 dòng và hai composite index cho các trường account/category, ngày tạo, trạng thái và amount đang tồn tại.
-- Enhanced Monitoring đang tắt (`MonitoringInterval=0`), Performance Insights đang tắt, RDS không public; EC2 dùng `LabInstanceProfile`. Khả năng bật Performance Insights trên cấu hình này chưa được xác minh lại.
+- Enhanced Monitoring đang tắt (`MonitoringInterval=0`), RDS không public; EC2 dùng `LabInstanceProfile`. API orderable options xác nhận Performance Insights không được hỗ trợ với MySQL 8.4.13 / `db.t3.micro` ở `us-east-1`.
 - Dashboard `mysql-query-performance-week3` và slow-query log group tồn tại. Probe `SELECT SLEEP(2)` xuất hiện trong CloudWatch Logs ngày 30/12 với `Query_time=2.001164` giây.
 - Chạy lại workload Q3–Q10 trên EC2 qua SSM, mỗi truy vấn có 5 mẫu `EXPLAIN ANALYZE` trước và 5 mẫu sau. Cả 8 truy vấn đều trả `RESULT_MATCH`; kế hoạch sau tối ưu dùng covering index range scan và transcript ghi `ALL_Q3_Q10_COMPLETED`.
 - Median trước/sau (ms): Q3 350/0,0809, Q4 353/16,5, Q5 278/0,51, Q6 304/5,13, Q7 340/0,361, Q8 360/7,97, Q9 343/0,434, Q10 507/4,05. Bảng [query inventory](query-inventory.md) đã được đồng bộ theo transcript mới nhất ngày 30/12. Chi tiết ở [benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh CloudShell benchmark](evidence/aws-2026-12-30-benchmark.jpg).

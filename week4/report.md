@@ -103,13 +103,13 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
 | 1 | Xác nhận số giờ thực tế với từng thành viên và cập nhật [worklog](worklog.md) | Mỗi người có ít nhất 8 giờ trong tuần, số liệu do chính thành viên xác nhận |
-| 2 | Đối chiếu lại chi phí khi AWS cập nhật số liệu | Đã tách Usage `$2.6519500061` và Credit `-$2.6519519928`; số ròng tháng 12 `-$0.0000019867`, Console Home `$2.40` là hiển thị current-month ở thời điểm khác |
+| 2 | Đối chiếu chi phí khi AWS cập nhật số liệu | Đã xác định Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; chênh lệch chính xác với snapshot Console Home `$2.40` còn chưa xác định |
 | 3 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày kiến trúc, truy vấn trước/sau, CloudWatch và trạng thái cleanup; phần này do thành viên quay sau |
 | 4 | Hoàn tất commit và push theo đúng tài khoản phụ trách từng phần | Remote chứa các artifact đã rà soát; không đưa file ghi chú nội bộ `tuan4.md` lên repo |
 
 ## 7. Giới hạn hiện tại
 
-Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
+Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế chưa được xác nhận và video demo còn thiếu theo kế hoạch; chênh lệch chính xác giữa hai cost view cũng chưa xác định. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
 Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. CLI xác nhận EC2 và RDS đều `stopped`; event RDS ghi `DB instance stopped` lúc 04:47:13 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
 
