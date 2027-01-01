@@ -25,6 +25,9 @@
 | Alarm và chi phí | [Đối chiếu AWS](monitoring-cost.md) | CPU, hỗ trợ PI và Usage theo ngày |
 | Sysbench throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Sysbench 1.1.0, workload read-only 60 giây, TPS/QPS/latency, TLS và cleanup bảng thử |
 | Tải trên bảng chính | [Sysbench 180 giây](sysbench-million.md) | 1.000.000 dòng, 462.431 SELECT, CPU và latency |
+| Sysbench 01/01 | [Ảnh kết quả SSM](sysbench-million-2027-01-01.jpg) | 1.000.000 dòng, 462.431 lượt đọc trong 180 giây, p95 1,64 ms |
+| CloudWatch 01/01 | [Ảnh alarm CPU](cloudwatch-cpu-alarm-2027-01-01.jpg) | Trạng thái OK, ngưỡng 80% trong 3 kỳ 60 giây |
+| Dừng tài nguyên 01/01 | [Ảnh EC2 và RDS](ec2-rds-stopped-2027-01-01.jpg) | Kiểm tra lại lúc 07:19:43 UTC, cả hai đều stopped |
 
 ## Cách đọc bộ minh chứng
 
