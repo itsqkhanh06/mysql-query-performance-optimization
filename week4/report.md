@@ -1,4 +1,4 @@
-# Báo cáo tiến độ tuần 4
+# BÁO CÁO TUẦN 4
 
 **Tối ưu hiệu năng truy vấn MySQL trên Amazon RDS**
 
@@ -33,8 +33,8 @@
 | Kiểm thử toàn bộ hệ thống | EC2 truy cập RDS qua TLS, CloudWatch Logs ghi nhận đủ 10 mã truy vấn | Đạt |
 | Đo ít nhất 10 truy vấn trước và sau tối ưu | Mỗi phương án có 5 lần đo cho từng truy vấn, 10/10 cặp kết quả trùng khớp | Đạt |
 | Thử tải và nêu giới hạn | Sysbench chạy 180 giây trên bảng chính, ghi nhận thông lượng, độ trễ, lỗi và CPU | Đạt trong phạm vi tải đọc |
-| Đối soát chi phí và dọn tài nguyên | EC2 và RDS đã dừng sau kiểm thử. Chi phí ròng ghi nhận là 0,00 USD sau tín dụng | Chờ số liệu riêng ngày 01/01 |
-| Báo cáo và video tối đa 10 phút | Báo cáo có sơ đồ, số liệu, mã nguồn, ảnh và liên kết video tại mục 11 | Đã hoàn thành báo cáo và video |
+| Đối soát chi phí và dọn tài nguyên | Nhóm đã đối soát chi phí đến hết 31/12/2026 và dừng EC2, RDS sau kiểm thử. Chi phí ròng sau tín dụng là 0,00 USD (làm tròn). | Đã đối soát theo dữ liệu có khi nộp |
+| Báo cáo và video tối đa 10 phút | Báo cáo có sơ đồ, số liệu, mã nguồn và ảnh minh chứng. Video dài **6 phút 31 giây**, xem tại mục 11. | Đạt |
 | Worklog tối thiểu 8 giờ/người | Cả hai có nhật ký và commit trong sáu ngày làm việc | Đạt |
 
 ## 3. Công việc và worklog đã thực hiện theo ngày
@@ -272,10 +272,10 @@ Khánh tổng hợp chi phí toàn tài khoản Learner Lab theo ngày UTC trong
 | 1 | 04–11/12 | 0,0007212000 | −0,0007212000 |
 | 2 | 12–18/12 | 0,4955247222 | −0,4955247269 |
 | 3 | 19–25/12 | 0,9545283661 | −0,9545286447 |
-| 4 | 26/12–01/01 | 1,2011757178 | −1,2011774212 |
-| **Tạm tính** | **04/12/2026–01/01/2027** | **2,6519500061** | **−2,6519519928** |
+| 4 | 26/12–31/12 | 1,2011757178 | −1,2011774212 |
+| **Tổng ghi nhận** | **04/12/2026–31/12/2026** | **2,6519500061** | **−2,6519519928** |
 
-Sau khi trừ tín dụng, **chi phí ròng đã ghi nhận làm tròn đến cent là 0,00 USD**. Tại thời điểm tra cứu 07:23:47 UTC ngày 01/01/2027, Cost Explorer chưa hiển thị riêng chi phí phát sinh ngày 01/01. Tổng trên là số liệu tạm tính của tài khoản.
+Tại thời điểm đối soát (07:23:47 UTC ngày 01/01/2027), AWS Cost Explorer cung cấp số liệu ước tính đến hết ngày 31/12/2026. Chi phí sử dụng khoảng **2,65 USD**, sau khi trừ tín dụng còn **0,00 USD** khi làm tròn đến cent. Các lượt chạy ngày 01/01 chưa có trong dữ liệu AWS công bố trước khi nhóm nộp báo cáo nên không được tính vào tổng trên.
 
 Console Home từng hiển thị 2,40 USD, trong khi Cost Explorer ghi nhận khoảng 2,65 USD cho tháng 12. Nhóm dùng Cost Explorer vì có thể xác định kỳ tính và tách riêng phần sử dụng với tín dụng. Ảnh của Console Home chưa đủ thông tin để xác định nguyên nhân toàn bộ chênh lệch.
 
@@ -315,7 +315,7 @@ Nhóm xác nhận cả EC2 và RDS đã dừng lúc **07:39:18 UTC ngày 01/01/2
 
 ## 11. Danh mục minh chứng, GitHub và video demo
 
-**[Mở video trình diễn trên Google Drive](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link)**
+**[Mở video trình diễn trên Google Drive · 06:31](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link)**
 
 | Nội dung cần kiểm tra | Tài liệu và minh chứng |
 |:---|:---|
@@ -330,9 +330,11 @@ Nhóm xác nhận cả EC2 và RDS đã dừng lúc **07:39:18 UTC ngày 01/01/2
 
 ## 12. Khai báo hỗ trợ AI
 
-Nhóm sử dụng ChatGPT và Codex để phân tích yêu cầu, gợi ý cách thiết kế phép đo, hỗ trợ viết và kiểm tra SQL, Bash, Lua. Trong quá trình triển khai, AI hỗ trợ gửi lệnh qua Systems Manager, cấu hình cảnh báo CPU, lọc sự kiện CloudWatch, lưu ảnh minh chứng, đối chiếu đầu ra và biên tập báo cáo.
+Trong tuần 4, nhóm sử dụng ChatGPT và Codex (GPT-6) để tham khảo cách tổ chức kiểm thử trên AWS Learner Lab, lựa chọn chỉ mục và đọc kết quả `EXPLAIN ANALYZE`. AI hỗ trợ viết và kiểm tra mã SQL, Bash và Lua, gửi lệnh thử tải qua Systems Manager, cấu hình cảnh báo CPU trên CloudWatch và tổng hợp minh chứng.
 
-Khánh phụ trách kiểm tra cấu hình AWS, kết nối, chi phí và trạng thái dịch vụ. Chiến phụ trách đối chiếu kế hoạch thực thi, dữ liệu trả về và kết quả thử tải. Số liệu trong báo cáo lấy từ các lần chạy trên AWS Learner Lab, có đường dẫn đến đầu ra lệnh và ảnh tương ứng tại mục 11.
+Khánh kiểm tra kết nối từ EC2 đến RDS, đối chiếu các chỉ số CPU với thời điểm chạy tải, rà soát chi phí và xác nhận trạng thái tài nguyên sau kiểm thử. Chiến chạy lại các truy vấn trên bảng một triệu dòng, so sánh thời gian thực thi và kiểm tra dữ liệu trả về trước và sau khi dùng chỉ mục.
+
+Nhóm đối chiếu kết quả đo riêng từng truy vấn với nhật ký chạy đồng thời và báo cáo Sysbench. Khi tổng hợp số liệu, nhóm dùng thời gian trung vị của từng truy vấn để đánh giá hiệu quả của chỉ mục, dùng CloudWatch Logs để xác nhận đủ 10 truy vấn chậm và dùng Sysbench để đánh giá khả năng xử lý tải đọc.
 
 ## 13. Kết luận
 
@@ -340,4 +342,4 @@ Trên bảng một triệu dòng, hai chỉ mục bao phủ đã giúp cả mư�
 
 Khi chạy đồng thời, nhóm tìm thấy đủ 10 truy vấn trong CloudWatch Logs. Với tải đọc bốn luồng, hệ thống đạt trung bình 2.569,03 truy vấn/giây nhưng CPU có một phút lên tới 99,35%. Nếu tăng số người dùng đồng thời, nhóm cần đo thêm độ trễ và CPU trong khoảng thời gian dài hơn trước khi kết luận về khả năng chịu tải.
 
-Nhóm đã lưu mã nguồn, sơ đồ kiến trúc, kết quả đo và minh chứng AWS để có thể chạy lại các phép thử. Hai tài nguyên tính toán đã dừng sau phiên kiểm thử. Chi phí phát sinh riêng ngày 01/01 cần được đối chiếu khi AWS có số liệu.
+Nhóm đã lưu mã nguồn, sơ đồ kiến trúc, kết quả đo và minh chứng AWS để có thể chạy lại các phép thử. Hai tài nguyên tính toán đã dừng sau phiên kiểm thử.

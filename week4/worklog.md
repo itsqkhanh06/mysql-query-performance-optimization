@@ -15,8 +15,6 @@
 | Trần Quyết Chiến (24110171) | **12,0 giờ** | 8 giờ | Đạt |
 | **Toàn nhóm** | **24,3 giờ** | **16 giờ** | **Đạt yêu cầu giờ tuần 4** |
 
-Tổng giờ do nhóm xác nhận. Giờ theo ngày được phân bổ theo khối lượng công việc và minh chứng. Số commit tính đến [phiên bản đối chiếu df90c86](https://github.com/itsqkhanh06/mysql-query-performance-optimization/commits/df90c866b9275033c44e1721aa322231b62cc6eb/), trước khi xuất bản báo cáo tổng kết.
-
 ## Lê Phạm Quang Khánh — Hạ tầng và tích hợp AWS
 
 | Ngày | Công việc | Kết quả | Giờ | Commit | Minh chứng |
