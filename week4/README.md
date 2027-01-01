@@ -10,13 +10,19 @@ Cost Explorer trong khoảng 01–31/12/2026 hiển thị `-$0.00` cả ở ch�
 
 Video demo chưa quay theo kế hoạch để thực hiện sau. Kịch bản hiện có vẫn là bản chuẩn bị, không được tính là video hoàn thành.
 
+## Bổ sung kiểm tra AWS ngày 01/01/2027
+
+Trong phiên Learner Lab ở `us-east-1`, EC2 dùng `LabInstanceProfile` và SSM báo `Online`. RDS MySQL 8.4.13 là private, Enhanced Monitoring tắt, và API orderable options xác nhận Performance Insights không được hỗ trợ trên cấu hình `db.t3.micro` này. Truy vấn `COUNT(*)` trực tiếp xác nhận đúng 1.000.000 dòng; hai composite index và TLS `TLS_AES_256_GCM_SHA384` cũng được xác minh.
+
+CloudFormation stack và dashboard vẫn tồn tại. Slow-query log group đã có tags `Project`/`Owner` và retention 30 ngày. Probe `SELECT SLEEP(2)` chạy thành công ở DB, nhưng lần lọc CloudWatch Logs sau đó trả về rỗng nên probe mới chưa chứng minh được log delivery. Lệnh dừng EC2/RDS đã gửi; EC2 đã `stopped`, còn RDS là `stopping` ở lần kiểm tra cuối. Transcript tại [AWS verification ngày 01/01](evidence/aws-verification-2027-01-01.md).
+
 ## Cập nhật ngày 30/12/2026
 
 Theo luồng đã dùng trong các phiên trước, Learner Lab được mở bằng `Start Lab`, sau khi lab sẵn sàng thì chọn `AWS` để vào Console vùng `us-east-1`. Trong phiên hôm nay, EC2 `i-0dc324b919a49930a` được kiểm tra qua SSM, RDS `database-1` được bật để xác minh kết nối rồi mới dừng tài nguyên sau kiểm tra.
 
 - Kết nối MySQL từ EC2 qua TCP/3306 thành công, phiên làm việc xác nhận TLS `TLS_AES_256_GCM_SHA384`.
 - Xác nhận bảng `query_perf.bench_records` có 1.000.000 dòng và hai composite index cho các trường account/category, ngày tạo, trạng thái và amount đang tồn tại.
-- Enhanced Monitoring đang tắt (`MonitoringInterval=0`), Performance Insights tắt, RDS không public; EC2 dùng `LabInstanceProfile`.
+- Enhanced Monitoring đang tắt (`MonitoringInterval=0`), Performance Insights đang tắt, RDS không public; EC2 dùng `LabInstanceProfile`. Khả năng bật Performance Insights trên cấu hình này chưa được xác minh lại.
 - Dashboard `mysql-query-performance-week3` và slow-query log group tồn tại. Probe `SELECT SLEEP(2)` xuất hiện trong CloudWatch Logs ngày 30/12 với `Query_time=2.001164` giây.
 - Chạy lại workload Q3–Q10 trên EC2 qua SSM, mỗi truy vấn có 5 mẫu `EXPLAIN ANALYZE` trước và 5 mẫu sau. Cả 8 truy vấn đều trả `RESULT_MATCH`; kế hoạch sau tối ưu dùng covering index range scan và transcript ghi `ALL_Q3_Q10_COMPLETED`.
 - Median trước/sau (ms): Q3 350/0,0809, Q4 353/16,5, Q5 278/0,51, Q6 304/5,13, Q7 340/0,361, Q8 360/7,97, Q9 343/0,434, Q10 507/4,05. Bảng [query inventory](query-inventory.md) đã được đồng bộ theo transcript mới nhất ngày 30/12. Chi tiết ở [benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh CloudShell benchmark](evidence/aws-2026-12-30-benchmark.jpg).
@@ -45,14 +51,14 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 
 | Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Kết nối TLS, 1.000.000 dòng, index, cấu hình RDS, dashboard/log group và SG được kiểm tra ngày 30/12; ngày 31/12 EC2 được xác nhận `Stopped`, RDS `database-1` được xác nhận `Stopped temporarily` |
+| Kiểm tra RDS, EC2, SG, TLS, log path và dữ liệu | Ngày 01/01 xác nhận lại 1.000.000 dòng, indexes, TLS, SSM và cấu hình RDS; EC2 `stopped`, RDS còn `stopping` ở lần phản hồi cuối |
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
-| CloudWatch, IAM, security group, monitoring, tags và template | Ngày 30/12 xác nhận log chậm thực tế và metric CPU/kết nối RDS có dữ liệu; các mục stack, alarm, tags, IAM và SG có minh chứng ngày 29/12 |
+| CloudWatch, IAM, security group, monitoring, tags và template | Stack/dashboard còn tồn tại; tags log group và retention 30 ngày đã xác minh ngày 01/01. Probe mới chưa xuất hiện trong truy vấn log. Enhanced Monitoring tắt; orderable options báo PI không được hỗ trợ trên lớp DB hiện tại |
 | Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
-| Chi phí cuối kỳ và dọn tài nguyên | EC2 `Stopped`, RDS `database-1` `Stopped temporarily` ngày 31/12. Console Home báo $2.40, Cost Explorer báo -$0.00 ở cả unblended và net unblended, chưa chốt được chi phí cuối kỳ |
+| Chi phí cuối kỳ và dọn tài nguyên | Ngày 01/01, EC2 `stopped`, RDS `stopping` ở lần kiểm tra cuối. Cost Explorer trả -$0.00 cho kỳ tháng 12, nhưng chưa giải thích được Console Home $2.40 ngày 31/12 |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
-| Worklog theo giờ thực tế | Chưa nhập giờ; không ước lượng thay cho thành viên |
+| Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) có đầu việc theo ngày; số giờ từng thành viên chưa được xác nhận, không ước lượng thay cho thành viên |
 
 Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventory.md](query-inventory.md).
 
@@ -60,11 +66,11 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 
 | Hạng mục | Điều kiện hoàn tất | Bằng chứng cần có | Trạng thái |
 |---|---|---|---|
-| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell đã cắt thanh địa chỉ, giữ nguyên nội dung AWS | Ngày 30/12 đã kiểm tra TLS, workload serial và 4-worker, slow-query log, dashboard graphs/log table, metrics CLI và SG. Ngày 31/12 EC2 `Stopped`, RDS `database-1` `Stopped temporarily` |
+| Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell | Ngày 30/12 đã có event trong log. Ngày 01/01 TLS và dữ liệu được xác nhận, nhưng probe mới chưa hiện trong filter-log-events; EC2 `stopped`, RDS `stopping` ở phản hồi cuối |
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
 | Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng và workload Q5 tương đương: 4 workers × 5 lượt, output khớp. Sysbench/throughput kéo dài chưa chạy; giới hạn được ghi rõ |
-| Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; nêu rõ PI nếu không khả dụng | Cấu hình và ảnh/log tương ứng | Ngày 30/12 xác nhận TLS, Enhanced Monitoring tắt, PI tắt, RDS private, RDS inbound 3306 chỉ từ EC2 client SG, dashboard widgets/log rows và metrics CPU có dữ liệu; connections average là 0,0 trong các phút 10:00–10:05 UTC |
-| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 `Stopped`, RDS `database-1` `Stopped temporarily`, Console Home và Cost Explorer chưa khớp số tháng 12 |
+| Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; xác minh PI nếu khả dụng | Cấu hình và transcript tương ứng | TLS, SG và dashboard có minh chứng trước đó; ngày 01/01 PI được xác định không khả dụng trên `db.t3.micro`, Enhanced Monitoring tắt, log group có tags/retention 30 ngày, nhưng probe mới chưa thấy trong log |
+| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2 `stopped`; RDS `stopping` ở lần phản hồi cuối; số cost view tháng 12 còn chênh |
 | Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
 
@@ -87,6 +93,7 @@ Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp x�
 - Không ghép ảnh, sửa chữ/số hoặc che trạng thái AWS. Nếu cần account ID, region, thời gian thì giữ trong vùng AWS hoặc bổ sung transcript CLI.
 - Mỗi ảnh/transcript phải được liên kết từ báo cáo hoặc danh mục evidence và mô tả cụ thể điều nó xác minh.
 - Phân biệt kết quả cũ với kết quả tuần 4; không dùng ảnh ngày 25/12 để khẳng định trạng thái ngày 27/12.
+- [Transcript AWS ngày 01/01](evidence/aws-verification-2027-01-01.md): row count, indexes, TLS, PI support, tags/retention và cleanup; log probe mới chưa được CloudWatch trả về.
 - Minh chứng ngày 29/12: [benchmark Q2 CloudShell](evidence/quytchin-q2-benchmark-2026-12-29.png), [benchmark Q3–Q10 CloudShell](evidence/quytchin-q3-q10-benchmark-2026-12-29.png), ảnh nhóm [Q3–Q6](evidence/quytchin-q3-q6-cloudshell-2026-12-29.png) và [Q7–Q10](evidence/quytchin-q7-q10-cloudshell-2026-12-29.png), [dashboard CloudWatch với slow-query event](evidence/khanh-cloudwatch-dashboard-2026-12-29.png), [rà soát alarm, tags, stack và log group](evidence/khanh-cloudwatch-audit-2026-12-29.png), [IAM và security groups](evidence/khanh-security-2026-12-29.png), [xác minh RDS/EC2 đã stopped lúc 11:53:35 UTC](evidence/khanh-final-aws-cleanup-2026-12-29.png).
 
 ## Ghi nhận công cụ hỗ trợ

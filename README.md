@@ -29,6 +29,7 @@ Repository lưu sơ đồ, mã nguồn, worklog và minh chứng theo tiến đ�
 - [Kiểm kê truy vấn và kết quả benchmark](week4/query-inventory.md)
 - [SQL kiểm tra trước/sau tối ưu](week4/rds/)
 - [Báo cáo tuần 4](week4/report.md)
+- [Worklog tuần 4](week4/worklog.md)
 - [Sơ đồ kiến trúc triển khai tuần 4](week4/architecture.md)
 - [Danh mục minh chứng tuần 4](week4/evidence/README.md)
 - [Kịch bản demo tối đa 10 phút](week4/demo-script.md)

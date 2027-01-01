@@ -14,12 +14,14 @@
 | Slow-query event | [`aws-2026-12-30-cloudwatch-slowquery.png`](aws-2026-12-30-cloudwatch-slowquery.png) | Probe và truy vấn chậm xuất hiện trong CloudWatch Logs |
 | Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg), [`aws-2026-12-30-metrics.png`](aws-2026-12-30-metrics.png) | Widget dashboard và metric RDS sau workload; ảnh PNG được crop trực tiếp để bỏ thanh trình duyệt và dải debug |
 | End-to-end | [`aws-2026-12-30-end-to-end.png`](aws-2026-12-30-end-to-end.png) | Kết nối TLS và cấu hình khi RDS đang chạy để kiểm thử; không dùng ảnh này làm bằng chứng cleanup cuối |
+| Khởi động phiên kiểm thử | [`aws-status-2026-12-29.png`](aws-status-2026-12-29.png) | CloudShell ghi account, UTC time, EC2/RDS status trước phiên và xác nhận lệnh start RDS được gửi; đây không phải trạng thái cuối phiên |
 | Cleanup | [`khanh-aws-cleanup-2026-12-30.md`](khanh-aws-cleanup-2026-12-30.md) | CLI ghi trạng thái EC2/RDS dừng sau benchmark ngày 30/12; lần mở lại gần nhất Console xác nhận EC2 `Stopped` và RDS `Stopped temporarily` |
 | Ảnh RDS dừng cuối | [`quytchin-rds-stopped-final-2026-12-30.md`](quytchin-rds-stopped-final-2026-12-30.md), [`aws-2026-12-30-rds-stopped-final.jpg`](aws-2026-12-30-rds-stopped-final.jpg) | Ảnh AWS Console chụp sau kiểm tra cuối, hiển thị `database-1` `Stopped temporarily`, Account ID và region |
 | SQL, TLS, row count và slow log | [`quytchin-sql-tls-rowcount-slowlog-2026-12-30.md`](quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | TLS, 1.000.000 dòng, cấu hình slow log và probe được ghi nhận; probe không tính là benchmark |
 | Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
 | Kiểm tra chi phí và cleanup 31/12 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md), [`aws-2026-12-31-ec2-stopped.jpg`](aws-2026-12-31-ec2-stopped.jpg), [`quytchin-rds-stopped-final-2026-12-31.md`](quytchin-rds-stopped-final-2026-12-31.md), [`aws-2026-12-31-rds-stopped-final.jpg`](aws-2026-12-31-rds-stopped-final.jpg) | Ảnh AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`, account và region; Cost Explorer và Console Home hiển thị số khác nhau, chưa chốt chi phí cuối kỳ |
+| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count chính xác, indexes, TLS, SSM, PI support, dashboard/stack, log group tags và retention; ghi rõ probe mới chưa xuất hiện trong CloudWatch và RDS còn `stopping` ở lần phản hồi cuối |
 
 ## Cách đọc bộ minh chứng
 
@@ -27,5 +29,6 @@
 - Kết quả ngày 29/12 và 30/12 được giữ riêng. Bảng tổng hợp dùng lượt chạy Q3–Q10 mới nhất ngày 30/12.
 - Workload Q5 bốn worker là phép thử ngắn; không dùng nó thay cho benchmark throughput kéo dài.
 - `quytchin-rds-q5-post-start-validation-2026-12-30.md` là một truy vấn đọc dữ liệu sau khi mở lab, không phải lượt benchmark đồng thời.
+- `aws-verification-2027-01-01.md` là transcript kiểm tra mới; kết quả `filter-log-events` rỗng sau probe phải được hiểu là chưa xác minh được event delivery trong lần này.
 - Tệp ảnh raw hoặc ảnh chưa được liên kết trong nội dung báo cáo không được xem là bằng chứng kết quả mới.
 - Video demo chưa có trong repo; kịch bản dự kiến nằm ở [`../demo-script.md`](../demo-script.md).

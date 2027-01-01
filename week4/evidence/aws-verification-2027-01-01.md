@@ -1,0 +1,72 @@
+# AWS verification — 2027-01-01
+
+Region: `us-east-1` (N. Virginia)  
+AWS account: `637423272984`  
+Instance profile: `LabInstanceProfile`  
+EC2: `i-0dc324b919a49930a`  
+RDS: `database-1`
+
+CloudShell UTC clock at the start of the session: `2027-01-01 04:34:35 UTC`.
+
+## Checks performed
+
+| Check | Result |
+|---|---|
+| EC2 instance | `t3.micro`; Systems Manager agent `3.3.5828.0`; ping status `Online` |
+| RDS | MySQL `8.4.13`, `db.t3.micro`, private, status `available` before cleanup |
+| Enhanced Monitoring | Disabled; `MonitoringInterval=0` |
+| Performance Insights | Disabled. `describe-orderable-db-instance-options` reported `SupportsPerformanceInsights=False` for MySQL 8.4.13 / `db.t3.micro` in this region |
+| CloudWatch export | RDS `EnabledCloudwatchLogsExports` contains `slowquery` |
+| Database row count | Exact `COUNT(*)` on `query_perf.bench_records` returned `1000000` |
+| Indexes | `PRIMARY(id)`, `idx_bench_account_created_status_amount(account_id, created_at, status, amount)`, and `idx_bench_category_created_status_amount(category_id, created_at, status, amount)` |
+| TLS | Session cipher returned `TLS_AES_256_GCM_SHA384` |
+| SSM | EC2 registered `Online` before shutdown |
+| CloudFormation | `mysql-query-performance-week3-monitoring` returned `CREATE_COMPLETE` |
+| Dashboard | `mysql-query-performance-week3` exists; last modification shown as `2026-12-25T01:31:35+00:00` |
+| Dashboard tags | `Project=mysql-query-performance-optimization`, `Owner=student-team` |
+| Slow-query log group tags | Added and verified the same `Project` and `Owner` tags |
+| Slow-query log retention | Set to 30 days; `StoredBytes=5138` |
+| Slow-query probe | `SELECT SLEEP(2)` returned successfully through SSM, but a subsequent `filter-log-events` query returned `[]`. This probe is not evidence of a newly delivered CloudWatch event. Earlier dated CloudWatch event evidence remains in the 30/12 transcript and image. |
+| Cost Explorer, Dec 2026 | Aggregate `UnblendedCost` and `NetUnblendedCost` both returned `-0.0000019867 USD`; this does not reconcile the earlier Console Home display of `$2.40` |
+
+## CLI transcript summary
+
+```text
+aws sts get-caller-identity
+Account: 637423272984
+
+aws ssm describe-instance-information --filters Key=InstanceIds,Values=i-0dc324b919a49930a
+Id: i-0dc324b919a49930a
+Ping: Online
+Platform: Amazon Linux
+Agent: 3.3.5828.0
+
+mysql: SELECT COUNT(*) FROM query_perf.bench_records;
+1000000
+
+mysql: SHOW INDEX FROM query_perf.bench_records;
+PRIMARY(id)
+idx_bench_account_created_status_amount(account_id,created_at,status,amount)
+idx_bench_category_created_status_amount(category_id,created_at,status,amount)
+
+mysql: SHOW SESSION STATUS WHERE Variable_name=CHAR(83,115,108,95,99,105,112,104,101,114);
+Ssl_cipher TLS_AES_256_GCM_SHA384
+
+aws logs describe-log-groups --log-group-name-prefix /aws/rds/instance/database-1/slowquery
+Retention: 30
+StoredBytes: 5138
+
+aws logs list-tags-for-resource --resource-arn arn:aws:logs:us-east-1:637423272984:log-group:/aws/rds/instance/database-1/slowquery
+Owner: student-team
+Project: mysql-query-performance-optimization
+
+aws logs filter-log-events --log-group-name /aws/rds/instance/database-1/slowquery --limit 10
+[] (after today's SLEEP(2) probe)
+```
+
+The `COUNT(*)`, index, TLS and SSM commands were run through AWS Systems Manager on the EC2 instance. The MySQL defaults file was used locally on EC2; its contents were not printed.
+
+## Cleanup
+
+Stop requests were sent to EC2 and RDS after the checks. EC2 reached `stopped`. RDS was still `stopping` at the last CLI response recorded in this transcript session; confirm `stopped` in a later status check before describing RDS as fully stopped.
+
