@@ -24,6 +24,7 @@
 | AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention và slow-query event lúc 05:13:41 UTC và mốc dừng phiên đầu 05:19:02 UTC |
 | Alarm và chi phí | [Đối chiếu AWS](monitoring-cost.md) | CPU, hỗ trợ PI và Usage theo ngày |
 | Sysbench throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Sysbench 1.1.0, workload read-only 60 giây, TPS/QPS/latency, TLS và cleanup bảng thử |
+| Tải trên bảng chính | [Sysbench 180 giây](sysbench-million.md) | 1.000.000 dòng, 462.431 SELECT, CPU và latency |
 
 ## Cách đọc bộ minh chứng
 

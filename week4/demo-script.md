@@ -11,7 +11,7 @@ Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. T
 | 4:50–5:40 | Trình bày workload 4 workers × 5 lượt, giải thích đây là phép thử ngắn | `quytchin-concurrent-load-2026-12-30.md` |
 | 5:40–6:50 | Mở CloudWatch dashboard và slow-query event, chỉ ra CPU/kết nối/latency | Dashboard và evidence CloudWatch ngày 30/12 |
 | 6:50–7:30 | Rà security và IaC: TLS, DB SG source, monitoring settings, LabRole, dashboard stack | Evidence security và CloudFormation |
-| 7:30–8:10 | Nêu kết quả Sysbench 1.1.0: 60 giây, 4 threads, 462,17 TPS, 7.394,75 QPS, latency trung bình 8,65 ms/p95 10,46 ms. Nhắc giới hạn metric connection theo phút và phần đối chiếu giữa hai cost view chưa rõ | Báo cáo tuần 4 và evidence Sysbench/Cost Explorer mới nhất |
+| 7:30–8:10 | Trình bày 4 luồng đọc trên một triệu dòng trong 180 giây, 2.569,03 QPS, p95 1,64 ms. Giải thích vì sao một phút CPU 99,35% chưa đủ kích hoạt alarm ba phút. | [Sysbench](evidence/sysbench-million.md), [CloudWatch](evidence/monitoring-cost.md) |
 | 8:10–8:40 | Kiểm tra rồi trình bày đúng trạng thái EC2/RDS đang hiển thị tại thời điểm quay | Chỉ nêu `Stopped` hoặc `Stopped temporarily` nếu Console đang hiển thị đúng trạng thái đó; nếu không có DB instance thì nói rõ |
 
 ## Trước khi quay

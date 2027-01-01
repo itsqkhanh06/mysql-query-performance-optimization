@@ -1,5 +1,7 @@
 # Báo cáo tuần 4 — Hoàn thiện sản phẩm
 
+[Sysbench 180 giây](evidence/sysbench-million.md) trên 1.000.000 dòng của `bench_records` đạt 2.569,03 QPS với 4 luồng, p95 1,64 ms, 0 lỗi và 0 reconnect. [CloudWatch](evidence/monitoring-cost.md) ghi nhận CPU trung bình 99,35% trong phút 07:10 UTC. EC2 đã dừng trước khi CLI xác nhận RDS `stopped` lúc **07:16:44 UTC** ngày 01/01/2027. Hai mốc 05:19:02 và 06:57:38 UTC thuộc các phiên trước.
+
 **Đề tài:** Tối ưu hiệu năng truy vấn MySQL trên AWS RDS  
 **Môn học:** Cloud Computing — HCMUTE  
 **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng  
@@ -18,14 +20,14 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Nội dung tuần 4 đã hoàn thiện trong repo | Video demo được nhóm quay sau theo kế hoạch |
-| Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench 1.1.0 chạy `oltp_read_only` 60 giây, 4 threads: 462,17 TPS, 7.394,75 QPS, latency trung bình 8,65 ms, p95 10,46 ms, 0 lỗi/reconnect | Workload ngắn và throughput 60 giây đã đo; kết quả benchmark ghi riêng với bảng tối ưu 10 truy vấn |
+| Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench 1.1.0 chạy `oltp_read_only` 60 giây, 4 threads: 462,17 TPS, 7.394,75 QPS, latency trung bình 8,65 ms, p95 10,46 ms, 0 lỗi/reconnect | Đã đo thêm 180 giây trên bảng chính, đạt 2.569,03 QPS; kết quả benchmark ghi riêng với bảng tối ưu 10 truy vấn |
 | Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
 | Worklog giờ thực tế | Khánh 12,3 giờ; Chiến 12,0 giờ, đều vượt mức tối thiểu 8 giờ | Đã cập nhật theo ngày trong [worklog tuần 4](worklog.md) |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
 ### Cập nhật kiểm tra ngày 31/12/2026
 
-EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiển thị `$2.40` tại thời điểm mở trang. Cost Explorer ngày 01/01 cho kỳ tháng 12 tách rõ Usage `$2.6519500061` và Credit `-$2.6519519928`, nên số ròng là `-$0.0000019867` (xấp xỉ $0 sau credit). Khoản credit giải thích tổng ròng gần 0; phần chênh chính xác giữa Usage `$2.65195` và snapshot Console Home `$2.40` chưa xác định được vì khác thời điểm/cách tổng hợp. Chi tiết tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiển thị `$2.40` tại thời điểm mở trang. Cost Explorer ngày 01/01 cho kỳ tháng 12 tách rõ Usage `$2.6519500061` và Credit `-$2.6519519928`, nên số ròng là `-$0.0000019867` (xấp xỉ $0 sau credit). Khoản credit giải thích tổng ròng gần 0; phần chênh chính xác giữa Usage `$2.65195` và snapshot Console Home `$2.40` chưa xác định được vì khác thời điểm/cách tổng hợp. Chi tiết tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md). [Đối chiếu chi phí theo ngày](evidence/monitoring-cost.md) cho thấy Usage đến hết 30/12 là 2,4862 USD, riêng 31/12 là 0,1657 USD. Nhóm dùng tổng Usage tháng 12 và credit cùng kỳ để báo cáo.
 
 Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản có sẵn không được tính là video đã hoàn tất.
 
@@ -35,7 +37,7 @@ Trong Learner Lab, EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile` và SSM 
 
 Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lần lọc đầu sau `SELECT SLEEP(2)` trả rỗng; sau đó probe `SELECT SLEEP(3) AS log_probe` chạy thành công qua SSM và CloudWatch ghi event lúc `05:13:41 UTC`, `Query_time=3.000286`. Kết quả này xác nhận slow-query log đến CloudWatch sau độ trễ ingest. Transcript tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
-Sau lượt kiểm tra bổ sung, CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+Trong phiên kiểm tra đầu tiên, trước các lượt Sysbench, CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ### Sysbench throughput và cleanup ngày 01/01/2027
 
@@ -59,7 +61,7 @@ Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả
 
 Slow-query log group `/aws/rds/instance/database-1/slowquery` nhận probe chẩn đoán `SELECT SLEEP(1.2)` với `Query_time=1.203179` giây, truy vấn đếm bảng có `Query_time=1.014592` giây, đồng thời ghi nhận mẫu table scan Q10. Probe chỉ xác minh đường log tới CloudWatch, không được tính là benchmark. Dashboard `mysql-query-performance-week3` hiển thị metric CPU/kết nối, read/write latency và slow-query events. Metric kết nối trung bình theo phút có lúc bằng 0 do thời lượng workload ngắn; không dùng điều này để kết luận không có truy vấn. Chi tiết SQL/TLS ở [transcript xác minh ngày 30/12 của Chiến](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md).
 
-RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client security group và Enhanced Monitoring tắt (`MonitoringInterval=0`). Lần kiểm tra ngày 01/01, API orderable options xác nhận Performance Insights không được hỗ trợ trên MySQL 8.4.13 / `db.t3.micro` trong `us-east-1`. EC2 dùng role/profile do Learner Lab cấp. Dashboard được tạo bằng CloudFormation; template không tạo alarm, nên báo cáo không ghi nhận có alarm.
+RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client security group và Enhanced Monitoring tắt (`MonitoringInterval=0`). Lần kiểm tra ngày 01/01, API orderable options xác nhận Performance Insights không được hỗ trợ trên MySQL 8.4.13 / `db.t3.micro` trong `us-east-1`. EC2 dùng role/profile do Learner Lab cấp. CloudFormation tuần 3 tạo dashboard. Tuần 4 nhóm bổ sung [alarm CPU và kiểm tra hỗ trợ PI](evidence/monitoring-cost.md). Alarm theo dõi CPU trung bình từ 80% trong ba phút liên tiếp.
 
 ### 2.4. Dọn tài nguyên
 
@@ -119,8 +121,8 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp. Sysbench 1.1.0 cũng đã chạy `oltp_read_only` 60 giây, đạt 462,17 TPS và 7.394,75 QPS sau khi đồng bộ binary với Lua scripts; TLS, 0 lỗi/reconnect và cleanup bảng thử đã được xác minh. Worklog ghi Khánh 12,3 giờ và Chiến 12,0 giờ theo xác nhận của nhóm. Video demo được để nhóm quay sau; chênh lệch chính xác giữa hai cost view vẫn chưa xác định nên báo cáo ghi rõ đây là điểm chưa đối chiếu.
 
-Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup, Cost Explorer và Sysbench throughput. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; sau benchmark Sysbench, bảng thử đã được xóa và EC2 đã dừng. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog đã có tổng giờ tuần 4 theo xác nhận của nhóm; video demo còn chờ nhóm quay.
+Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup, Cost Explorer và Sysbench throughput. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; sau benchmark Sysbench, bảng thử đã được xóa, EC2 và RDS đều đã dừng. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog đã có tổng giờ tuần 4 theo xác nhận của nhóm; video demo còn chờ nhóm quay.
 
 ## 8. Hỗ trợ AI
 
-Trong tuần 4, AI được dùng để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
+Trong tuần 4, AI hỗ trợ viết Lua, gửi lệnh kiểm thử qua SSM, tạo alarm và biên tập kết quả. Nhóm cũng dùng AI để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.

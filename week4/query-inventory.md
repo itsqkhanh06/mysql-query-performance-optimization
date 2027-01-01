@@ -29,4 +29,4 @@ Q2 có transcript tại [benchmark Q2](evidence/quytchin-q2-benchmark-2026-12-29
 
 ## Kết luận
 
-Đã có kết quả trước/sau cho **10/10 truy vấn**: Q1–Q2 có minh chứng từ các lượt trước, Q3–Q10 có năm mẫu mỗi phía ở lượt chạy ngày 30/12/2026 và output baseline/index khớp. Đây là phép đo tuần tự trên RDS `db.t3.micro`; workload đồng thời Q5 được ghi riêng, chưa phải kiểm thử throughput kéo dài hoặc benchmark bằng sysbench.
+Đã có kết quả trước/sau cho **10/10 truy vấn**: Q1–Q2 có minh chứng từ các lượt trước, Q3–Q10 có năm mẫu mỗi phía ở lượt chạy ngày 30/12/2026 và output baseline/index khớp. Bảng trên ghi các phép đo tuần tự. [Sysbench 180 giây](evidence/sysbench-million.md) đo riêng tải đồng thời trên cùng bảng một triệu dòng.

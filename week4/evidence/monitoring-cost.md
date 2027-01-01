@@ -24,6 +24,8 @@ io1 False
 io2 False
 ```
 
+Trong lúc SSM báo `InProgress`, lệnh `describe-alarms` trả `mysql-week4-db1-cpu OK 80.0 3`.
+
 Performance Insights chỉ được yêu cầu nếu có hỗ trợ. Cả bốn lựa chọn đều trả về False. Nhóm giữ nguyên db.t3.micro, Enhanced Monitoring tắt, dùng CloudWatch Logs, EXPLAIN ANALYZE và số liệu Sysbench.
 
 ## Đối chiếu tháng 12/2026
