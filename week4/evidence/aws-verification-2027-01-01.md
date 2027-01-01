@@ -27,7 +27,7 @@ CloudShell UTC clock at the start of the session: `2027-01-01 04:34:35 UTC`.
 | Slow-query log group tags | Added and verified the same `Project` and `Owner` tags |
 | Slow-query log retention | Set to 30 days; `StoredBytes=5138` |
 | Slow-query probe | `SELECT SLEEP(2)` returned successfully through SSM, but a subsequent `filter-log-events` query returned `[]`. This probe is not evidence of a newly delivered CloudWatch event. Earlier dated CloudWatch event evidence remains in the 30/12 transcript and image. |
-| Cost Explorer, Dec 2026 | Aggregate `UnblendedCost`, `NetUnblendedCost`, and `AmortizedCost` each returned `-0.0000019867 USD`. Grouped values included EC2 - Other `0.0000023942 USD`, RDS `-0.0000000001 USD`, and AmazonCloudWatch `-0.0000019516 USD`; other listed services returned zero. This does not reconcile the earlier Console Home display of `$2.40` |
+| Cost Explorer, Dec 2026 | Grouping by record type returned Usage `2.6519500061 USD` and Credit `-2.6519519928 USD`, leaving `-0.0000019867 USD` across unblended, net unblended, and amortized totals. Usage-only grouping by service reported RDS `1.5060115875 USD`, AmazonCloudWatch `0.6666903284 USD`, EC2 - Other `0.3010777142 USD`, EC2 Compute `0.119640456 USD`, VPC `0.05813472 USD`, KMS `0.000249 USD`, S3 `0.0001212 USD`, Secrets Manager `0.000005 USD`, and CloudWatch Events `0.00002 USD`. This explains why the Cost Explorer net is near zero after credits. The exact earlier Console Home `$2.40` versus Cost Explorer Usage `$2.65195` difference is not reconciled; the Home display was a point-in-time current-month figure and is not the same metric/cutoff. |
 
 ## CLI transcript summary
 
@@ -70,6 +70,22 @@ AmortizedCost: -0.0000019867 USD
 Grouped EC2 - Other: 0.0000023942 USD
 Grouped Amazon Relational Database Service: -0.0000000001 USD
 Grouped AmazonCloudWatch: -0.0000019516 USD
+
+aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2027-01-01 --granularity MONTHLY --metrics UnblendedCost NetUnblendedCost AmortizedCost --group-by Type=DIMENSION,Key=RECORD_TYPE
+Usage: 2.6519500061 USD
+Credit: -2.6519519928 USD
+Net total: -0.0000019867 USD
+
+aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2027-01-01 --granularity MONTHLY --metrics UnblendedCost --filter '{"Dimensions":{"Key":"RECORD_TYPE","Values":["Usage"]}}' --group-by Type=DIMENSION,Key=SERVICE
+RDS usage: 1.5060115875 USD
+AmazonCloudWatch usage: 0.6666903284 USD
+EC2 - Other usage: 0.3010777142 USD
+EC2 Compute usage: 0.119640456 USD
+VPC usage: 0.05813472 USD
+KMS usage: 0.000249 USD
+S3 usage: 0.0001212 USD
+Secrets Manager usage: 0.000005 USD
+CloudWatch Events usage: 0.00002 USD
 ```
 
 The `COUNT(*)`, index, TLS and SSM commands were run through AWS Systems Manager on the EC2 instance. The MySQL defaults file was used locally on EC2; its contents were not printed.

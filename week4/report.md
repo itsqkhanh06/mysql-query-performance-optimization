@@ -20,13 +20,13 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
 | Sysbench throughput kéo dài | Sysbench chưa chạy; Q5 bốn worker là workload scenario ngắn thay thế | Giới hạn được ghi rõ |
-| Chi phí cuối kỳ | Console Home của tháng 01/2027 hiển thị $0.00; Cost Explorer kỳ 12/2026 trả `-0.0000019867 USD` cho unblended, net unblended và amortized cost. Kết quả vẫn không giải thích được màn hình Console Home $2.40 đã ghi nhận ngày 31/12 | Chưa khớp; chưa xác định chi phí cuối kỳ |
+| Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
 | Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
 ### Cập nhật kiểm tra ngày 31/12/2026
 
-EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiện `$2.40` cho current month, trong khi Cost Explorer của tháng 12 hiển thị `-$0.00` ở cả chế độ unblended lẫn net unblended và không có forecast. Vì hai màn hình chưa khớp, chi phí cuối kỳ chưa được xác định. Chi tiết tại [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md).
+EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiển thị `$2.40` tại thời điểm mở trang. Cost Explorer ngày 01/01 cho kỳ tháng 12 tách rõ Usage `$2.6519500061` và Credit `-$2.6519519928`, nên số ròng là `-$0.0000019867` (xấp xỉ $0 sau credit). Khoản credit giải thích tổng ròng gần 0; phần chênh chính xác giữa Usage `$2.65195` và snapshot Console Home `$2.40` chưa xác định được vì khác thời điểm/cách tổng hợp. Chi tiết tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản có sẵn không được tính là video đã hoàn tất.
 
@@ -36,7 +36,7 @@ Trong Learner Lab, EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile` và SSM 
 
 Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lệnh probe `SELECT SLEEP(2)` chạy thành công, nhưng lần lọc log sau probe trả mảng rỗng; vì vậy lần chạy hôm nay không được ghi là event đã đến CloudWatch. Minh chứng cũ có event ngày 30/12 vẫn được giữ ở phần trên. Transcript mới tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
-Sau kiểm tra, lệnh stop được gửi cho cả EC2 và RDS. AWS ghi event `DB instance stopped` lúc 04:47:13 UTC; lần kiểm tra CLI lúc 04:51:33 UTC xác nhận EC2 và RDS đều `stopped`. Transcript có mốc thời gian và kết quả tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+Sau kiểm tra, lệnh stop được gửi cho cả EC2 và RDS. AWS ghi event `DB instance stopped` lúc 04:47:13 UTC; lần kiểm tra CLI lúc 04:51:33 UTC xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ## 2. Công việc đã thực hiện
 
@@ -60,9 +60,9 @@ RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client 
 
 ### 2.4. Dọn tài nguyên
 
-Sau lượt kiểm thử ngày 30/12, EC2 được dừng. Lần kiểm tra cuối trong AWS Console cho thấy RDS `Stopped temporarily` với 0 connections và cảnh báo tự khởi động ngày 06/01/2027 lúc 18:24 UTC+7. Chi tiết trạng thái, SG và luồng vào Learner Lab ở [transcript xác minh tích hợp của Khánh](evidence/khanh-aws-integration-final-2026-12-30.md). Cost Explorer đang hiển thị $2.22 cho kỳ hiện tại tháng 12/2026; AWS đánh dấu đây là ước tính có thể chưa gồm usage phát sinh sau thời điểm xem, nên chưa ghi là chi phí cuối kỳ. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md).
+Sau lượt kiểm thử ngày 30/12, EC2 được dừng. Lần kiểm tra cuối trong AWS Console cho thấy RDS `Stopped temporarily` với 0 connections và cảnh báo tự khởi động ngày 06/01/2027 lúc 18:24 UTC+7. Chi tiết trạng thái, SG và luồng vào Learner Lab ở [transcript xác minh tích hợp của Khánh](evidence/khanh-aws-integration-final-2026-12-30.md). Cost Explorer lúc đó hiển thị ước tính $2.22; truy vấn phân tách ngày 01/01 sau đó ghi nhận Usage `$2.6519500061` và Credit `-$2.6519519928`, với số ròng `-$0.0000019867`. Chi tiết ở [ghi nhận Cost Explorer](evidence/aws-cost-explorer-2026-12-30.md) và [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
-Trong lần rà soát ngày 31/12, EC2 `i-0dc324b919a49930a` được xác nhận `Stopped` sau lệnh stop. RDS `database-1` được xác nhận `Stopped temporarily` trên trang chi tiết đã tải đầy đủ. Cost Explorer và Console Home đưa ra số current-month khác nhau; chi phí cuối kỳ còn cần đối chiếu. Xem [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md) và [ghi nhận và ảnh minh chứng RDS](evidence/quytchin-rds-stopped-final-2026-12-31.md).
+Trong lần rà soát ngày 31/12, EC2 `i-0dc324b919a49930a` được xác nhận `Stopped` sau lệnh stop. RDS `database-1` được xác nhận `Stopped temporarily` trên trang chi tiết đã tải đầy đủ. Cost Explorer ngày 01/01 đã tách được phí Usage và Credit, giải thích số ròng gần $0; Console Home `$2.40` là số current-month tại thời điểm hiển thị khác. Xem [ghi nhận AWS và chi phí ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [ghi nhận và ảnh minh chứng RDS](evidence/quytchin-rds-stopped-final-2026-12-31.md) và [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ## 3. Công việc worklog đã thực hiện
 
@@ -77,7 +77,7 @@ Các đầu việc kỹ thuật được tách theo phần việc thể hiện t
 | 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE`, kiểm tra output | Q2 có 5 mẫu mỗi phía; Q3–Q10 có transcript benchmark riêng ngày 29/12; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | Chờ xác nhận |
 | 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring/CloudWatch, lifecycle EC2/RDS và trạng thái Console cuối | EC2 dừng, RDS `Stopped temporarily`, 0 connections; [xác minh tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [chi phí khả dụng](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
 | 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả; xác nhận TLS, row count và slow-query event | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; probe log riêng; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md), [SQL/TLS/log](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | Chờ xác nhận |
-| 31/12 | Lê Phạm Quang Khánh | Rà chi phí và tài nguyên trên AWS Console, dừng EC2 đang chạy và kiểm tra lại trạng thái | EC2 `Stopped`; Cost Explorer và Console Home chưa khớp; [ghi nhận ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md) | Chờ xác nhận |
+| 31/12 | Lê Phạm Quang Khánh | Rà chi phí và tài nguyên trên AWS Console, dừng EC2 đang chạy và kiểm tra lại trạng thái | EC2 `Stopped`; kiểm tra Cost Explorer sau đó phân tách usage/credit; [ghi nhận ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [AWS ngày 01/01](evidence/aws-verification-2027-01-01.md) | Chờ xác nhận |
 
 ## 4. Minh chứng
 
@@ -89,7 +89,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [Kết quả kết nối TLS khi RDS đang chạy](evidence/aws-2026-12-30-end-to-end.png), [ảnh Console trạng thái RDS dừng cuối](evidence/aws-2026-12-30-rds-stopped-final.jpg), [transcript cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
 - [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
 - [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
-- [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận phân biệt EC2 `Stopped`, RDS `database-1` `Stopped temporarily` và số liệu chi phí chưa khớp.
+- [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận EC2 `Stopped`, RDS `database-1` `Stopped temporarily`; [transcript ngày 01/01](evidence/aws-verification-2027-01-01.md) phân tách Usage/Credit và số ròng.
 - [Transcript kiểm tra AWS ngày 01/01](evidence/aws-verification-2027-01-01.md); xác nhận chính xác row count, index, TLS, PI support, tag/retention của log group và CLI xác nhận EC2/RDS đã `stopped`.
 
 ## 5. Triển khai và cách tái lập
@@ -103,7 +103,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
 | 1 | Xác nhận số giờ thực tế với từng thành viên và cập nhật [worklog](worklog.md) | Mỗi người có ít nhất 8 giờ trong tuần, số liệu do chính thành viên xác nhận |
-| 2 | Đối chiếu lại chi phí khi AWS cập nhật số liệu | Giải thích được chênh lệch giữa Console Home ngày 31/12 ($2.40) và Cost Explorer (-$0.00) hoặc ghi nhận rõ số cuối cùng sau khi cập nhật |
+| 2 | Đối chiếu lại chi phí khi AWS cập nhật số liệu | Đã tách Usage `$2.6519500061` và Credit `-$2.6519519928`; số ròng tháng 12 `-$0.0000019867`, Console Home `$2.40` là hiển thị current-month ở thời điểm khác |
 | 3 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày kiến trúc, truy vấn trước/sau, CloudWatch và trạng thái cleanup; phần này do thành viên quay sau |
 | 4 | Hoàn tất commit và push theo đúng tài khoản phụ trách từng phần | Remote chứa các artifact đã rà soát; không đưa file ghi chú nội bộ `tuan4.md` lên repo |
 
@@ -111,7 +111,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
-Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer theo dịch vụ. CLI xác nhận EC2 và RDS đều `stopped`; event RDS ghi `DB instance stopped` lúc 04:47:13 UTC. Cost Explorer kỳ tháng 12 trả `-0.0000019867 USD` cho cả ba metric, nhưng vẫn không giải thích được Console Home `$2.40` ngày 31/12. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs. Worklog giờ thực tế, Sysbench/throughput dài và video demo vẫn chưa hoàn tất.
+Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. CLI xác nhận EC2 và RDS đều `stopped`; event RDS ghi `DB instance stopped` lúc 04:47:13 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
 
 ## 8. Hỗ trợ AI
 
