@@ -15,11 +15,11 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | Tích hợp EC2 → RDS | Kết nối từ EC2 qua SSM, TLS hoạt động, truy vấn trả dữ liệu | Đã xác minh |
 | Tối ưu và kiểm thử SQL | Q1–Q10 có kết quả trước/sau; Q2–Q10 có năm mẫu mỗi phía; output được đối chiếu | Đã có minh chứng |
 | Workload scenario tương đương | Q5 chạy 4 workers × 5 lượt, đủ 20 output khớp | Đã hoàn thành; đây là workload ngắn |
-| CloudWatch | Dashboard, metric và các event từ lần kiểm tra trước đã được ghi nhận; log group có tags và retention 30 ngày. Probe mới ngày 01/01 trả về thành công ở MySQL nhưng chưa xuất hiện khi lọc CloudWatch Logs | Đã kiểm tra; probe mới chưa xác nhận được đường chuyển log |
+| CloudWatch | Dashboard, metric và slow-query event đã được ghi nhận; probe `SELECT SLEEP(3)` xuất hiện lúc 05:13:41 UTC với `Query_time=3.000286`; log group có tags và retention 30 ngày | Đã xác minh end-to-end |
 | Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
-| Sysbench throughput kéo dài | Sysbench chưa chạy; Q5 bốn worker là workload scenario ngắn thay thế | Giới hạn được ghi rõ |
+| Workload scenario | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench chưa chạy nên chưa có throughput kéo dài | Scenario tải ngắn đã hoàn thành; giới hạn throughput được ghi rõ |
 | Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
 | Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
@@ -109,7 +109,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 ## 7. Giới hạn hiện tại
 
-Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế chưa được xác nhận và video demo còn thiếu theo kế hoạch; chênh lệch chính xác giữa hai cost view cũng chưa xác định. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
+Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp; chưa chạy sysbench nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế chưa được xác nhận và video demo còn thiếu theo kế hoạch; chênh lệch chính xác giữa hai cost view cũng chưa xác định. Vì vậy, báo cáo này chưa tự kết luận toàn bộ gói bàn giao đã hoàn thành 100%.
 
 Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
 
