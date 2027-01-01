@@ -12,6 +12,7 @@
 | Workload đồng thời | [`quytchin-concurrent-load-2026-12-30.md`](quytchin-concurrent-load-2026-12-30.md) | Bốn worker, năm lượt mỗi worker, kết quả Q5 và thời gian từng lượt |
 | Validation sau khi mở lab | [`quytchin-rds-q5-post-start-validation-2026-12-30.md`](quytchin-rds-q5-post-start-validation-2026-12-30.md) | Một SELECT Q5 thành công; ghi rõ các worker 0 lượt không tính là workload |
 | Slow-query event | [`aws-2026-12-30-cloudwatch-slowquery.png`](aws-2026-12-30-cloudwatch-slowquery.png) | Probe và truy vấn chậm xuất hiện trong CloudWatch Logs |
+| Q1–Q10 đồng thời | [Bảng log](slowlog-q1-q10.md), [SSM](slowlog-detail-2027-01-01.jpg), [CloudWatch](slowlog-events-2027-01-01.jpg), [cleanup](slowlog-stop-2027-01-01.jpg) | 10 mã khác nhau vượt ngưỡng 1 giây khi chạy đồng thời |
 | Dashboard và metrics | [`aws-2026-12-30-dashboard-after-load.png`](aws-2026-12-30-dashboard-after-load.png), [`aws-2026-12-30-metrics.jpg`](aws-2026-12-30-metrics.jpg), [`aws-2026-12-30-metrics.png`](aws-2026-12-30-metrics.png) | Widget dashboard và metric RDS sau workload; ảnh PNG được crop trực tiếp để bỏ thanh trình duyệt và dải debug |
 | End-to-end | [`aws-2026-12-30-end-to-end.png`](aws-2026-12-30-end-to-end.png) | Kết nối TLS và cấu hình khi RDS đang chạy để kiểm thử; không dùng ảnh này làm bằng chứng cleanup cuối |
 | Khởi động phiên kiểm thử | [`aws-status-2026-12-29.png`](aws-status-2026-12-29.png) | CloudShell ghi account, UTC time, EC2/RDS status trước phiên và xác nhận lệnh start RDS được gửi; đây không phải trạng thái cuối phiên |

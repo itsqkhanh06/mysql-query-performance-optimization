@@ -2,6 +2,8 @@
 
 [Sysbench 180 giây](evidence/sysbench-million.md) trên 1.000.000 dòng của `bench_records` đạt 2.569,03 QPS với 4 luồng, p95 1,64 ms, 0 lỗi và 0 reconnect. [CloudWatch](evidence/monitoring-cost.md) ghi nhận CPU trung bình 99,35% trong phút 07:10 UTC. EC2 đã dừng trước khi CLI xác nhận RDS `stopped` lúc **07:16:44 UTC** ngày 01/01/2027. Hai mốc 05:19:02 và 06:57:38 UTC thuộc các phiên trước.
 
+[CloudWatch ghi đủ 10/10 baseline](evidence/slowlog-q1-q10.md) trên 10 kết nối đồng thời lúc 07:33:50 UTC. Query_time từ 2,902243 đến 3,155056 giây, ngưỡng giữ nguyên 1 giây. [Ảnh sự kiện](evidence/slowlog-events-2027-01-01.jpg) và [ảnh xác nhận EC2/RDS dừng lúc 07:39:18 UTC](evidence/slowlog-stop-2027-01-01.jpg).
+
 **Đề tài:** Tối ưu hiệu năng truy vấn MySQL trên AWS RDS  
 **Môn học:** Cloud Computing — HCMUTE  
 **Giảng viên hướng dẫn:** Huỳnh Xuân Phụng  
@@ -127,4 +129,4 @@ Lượt tải ba phút mô phỏng bốn luồng đọc, chưa đánh giá tải
 
 ## 8. Hỗ trợ AI
 
-Trong tuần 4, AI hỗ trợ viết Lua, gửi lệnh kiểm thử qua SSM, tạo alarm và biên tập kết quả. Nhóm cũng dùng AI để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
+Trong tuần 4, AI hỗ trợ viết script chạy Q1–Q10 đồng thời, lọc sự kiện CloudWatch, viết Lua, gửi lệnh kiểm thử qua SSM, tạo alarm và biên tập kết quả. Nhóm cũng dùng AI để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.

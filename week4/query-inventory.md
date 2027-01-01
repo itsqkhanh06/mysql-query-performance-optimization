@@ -1,5 +1,7 @@
 # Kiểm kê benchmark truy vấn tuần 4
 
+[CloudWatch ghi đủ Q1–Q10](evidence/slowlog-q1-q10.md) khi chạy đồng thời 10 baseline. Các median dưới đây được đo tuần tự.
+
 ## Cách ghi nhận
 
 Một truy vấn được tính khi có câu SQL, kế hoạch thực thi trước/sau, năm lượt đo mỗi phía trên cùng dữ liệu và xác nhận output giống nhau. Q1 được đo trong tuần 3, Q2 ngày 29/12 và Q3–Q10 ngày 30/12/2026. Phần lớn truy vấn dùng hai covering index hiện có; baseline loại trừ hai index bằng `IGNORE INDEX`, lượt tối ưu ép index phù hợp bằng `FORCE INDEX`.

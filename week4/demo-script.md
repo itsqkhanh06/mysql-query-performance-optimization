@@ -2,6 +2,8 @@
 
 Video cần được quay trực tiếp trên AWS Console/CloudShell và repo. Thời lượng dự kiến khoảng 8 phút. Chỉ trình bày kết quả đang có trong evidence; không diễn lại truy vấn bằng dữ liệu giả.
 
+Khi trình bày CloudWatch, mở [ảnh 10 mã Q01–Q10](evidence/slowlog-events-2027-01-01.jpg). Giải thích ngưỡng 1 giây và tải đồng thời của 10 kết nối.
+
 | Thời gian | Nội dung trình bày | Màn hình / bằng chứng |
 |---|---|---|
 | 0:00–0:40 | Nêu mục tiêu, hai thành viên và môi trường Learner Lab `us-east-1` | README và kiến trúc |

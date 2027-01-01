@@ -2,6 +2,8 @@
 
 [Sysbench 180 giây](evidence/sysbench-million.md) trên 1.000.000 dòng của `bench_records` đạt 2.569,03 QPS với 4 luồng, p95 1,64 ms, 0 lỗi và 0 reconnect. [CloudWatch](evidence/monitoring-cost.md) ghi nhận CPU trung bình 99,35% trong phút 07:10 UTC. EC2 đã dừng trước khi CLI xác nhận RDS `stopped` lúc **07:16:44 UTC** ngày 01/01/2027. Hai mốc 05:19:02 và 06:57:38 UTC thuộc các phiên trước.
 
+[CloudWatch ghi đủ 10/10 baseline](evidence/slowlog-q1-q10.md) trên 10 kết nối đồng thời lúc 07:33:50 UTC. Query_time từ 2,902243 đến 3,155056 giây, ngưỡng giữ nguyên 1 giây. [Ảnh sự kiện](evidence/slowlog-events-2027-01-01.jpg) và [ảnh xác nhận EC2/RDS dừng lúc 07:39:18 UTC](evidence/slowlog-stop-2027-01-01.jpg).
+
 [Sysbench](evidence/sysbench-million-2027-01-01.jpg) · [Alarm CPU](evidence/cloudwatch-cpu-alarm-2027-01-01.jpg) · [EC2 và RDS đã dừng](evidence/ec2-rds-stopped-2027-01-01.jpg) · [Chi phí bốn tuần](evidence/cost-weeks-2027-01-01.jpg)
 
 Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các phép đo truy vấn, rà chi phí và dọn tài nguyên. Sau đó nhóm chốt báo cáo, sơ đồ, minh chứng và video demo tối đa 10 phút.
@@ -62,7 +64,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Stack/dashboard còn tồn tại; probe `SELECT SLEEP(3)` xuất hiện trong slow-query log lúc 05:13:41 UTC; tags và retention 30 ngày đã xác minh. Enhanced Monitoring tắt; orderable options báo PI không được hỗ trợ trên lớp DB hiện tại |
 | Sysbench hoặc workload tương đương | Sysbench 4 luồng trên `bench_records` một triệu dòng trong 180 giây, 462.431 SELECT, 2.569,03 QPS, p95 1,64 ms, 0 lỗi và 0 reconnect |
-| Chi phí và cleanup | [Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. EC2/RDS đã dừng, kiểm tra lại lúc 07:19:43 UTC. |
+| Chi phí và cleanup | [Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. EC2/RDS đã dừng, xác nhận sau lượt slow log lúc 07:39:18 UTC. |
 | Báo cáo, sơ đồ và kịch bản demo | Nội dung đã hoàn thiện tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo được nhóm quay sau |
 | Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) chia đầu việc theo ngày và vai trò; Khánh 12,3 giờ, Chiến 12,0 giờ, đều trên mức tối thiểu 8 giờ |
 
