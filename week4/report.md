@@ -20,7 +20,7 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
 | Sysbench throughput kéo dài | Sysbench chưa chạy; Q5 bốn worker là workload scenario ngắn thay thế | Giới hạn được ghi rõ |
-| Chi phí cuối kỳ | Console Home của tháng 01/2027 hiển thị $0.00; Cost Explorer kỳ 12/2026 trả về khoảng -$0.00 cho cả hai metric. Kết quả vẫn không giải thích được màn hình Console Home $2.40 đã ghi nhận ngày 31/12 | Chưa khớp; chưa xác định chi phí cuối kỳ |
+| Chi phí cuối kỳ | Console Home của tháng 01/2027 hiển thị $0.00; Cost Explorer kỳ 12/2026 trả `-0.0000019867 USD` cho unblended, net unblended và amortized cost. Kết quả vẫn không giải thích được màn hình Console Home $2.40 đã ghi nhận ngày 31/12 | Chưa khớp; chưa xác định chi phí cuối kỳ |
 | Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
@@ -36,7 +36,7 @@ Trong Learner Lab, EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile` và SSM 
 
 Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lệnh probe `SELECT SLEEP(2)` chạy thành công, nhưng lần lọc log sau probe trả mảng rỗng; vì vậy lần chạy hôm nay không được ghi là event đã đến CloudWatch. Minh chứng cũ có event ngày 30/12 vẫn được giữ ở phần trên. Transcript mới tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
-Sau kiểm tra, lệnh stop được gửi cho cả EC2 và RDS. EC2 đã `stopped`; RDS còn ở trạng thái `stopping` tại lần phản hồi cuối. Cần xác minh lại RDS đã `stopped` trước khi ghi trạng thái dừng hoàn tất.
+Sau kiểm tra, lệnh stop được gửi cho cả EC2 và RDS. AWS ghi event `DB instance stopped` lúc 04:47:13 UTC; lần kiểm tra CLI lúc 04:51:33 UTC xác nhận EC2 và RDS đều `stopped`. Transcript có mốc thời gian và kết quả tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
 
 ## 2. Công việc đã thực hiện
 
@@ -90,7 +90,7 @@ Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, Cloud
 - [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
 - [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
 - [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận phân biệt EC2 `Stopped`, RDS `database-1` `Stopped temporarily` và số liệu chi phí chưa khớp.
-- [Transcript kiểm tra AWS ngày 01/01](evidence/aws-verification-2027-01-01.md); xác nhận chính xác row count, index, TLS, PI support, tag/retention của log group và trạng thái cleanup còn chờ RDS.
+- [Transcript kiểm tra AWS ngày 01/01](evidence/aws-verification-2027-01-01.md); xác nhận chính xác row count, index, TLS, PI support, tag/retention của log group và CLI xác nhận EC2/RDS đã `stopped`.
 
 ## 5. Triển khai và cách tái lập
 
@@ -111,7 +111,7 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 Workload scenario tương đương đã được chạy bằng Q5 với bốn worker × năm lượt và kết quả đối chiếu khớp. Sysbench chưa được cài/chạy, nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế, chi phí cuối kỳ đã cập nhật và video demo còn thiếu. Vì vậy, báo cáo này chưa tự kết luận toàn bộ yêu cầu đề tài đã hoàn thành 100%.
 
-Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention và lệnh cleanup; chi tiết ở transcript ngày 01/01. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs, RDS còn `stopping` tại lần phản hồi cuối, và cost view chưa giải thích được số Console Home ngày 31/12. Worklog giờ thực tế và video demo vẫn chưa hoàn tất.
+Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer theo dịch vụ. CLI xác nhận EC2 và RDS đều `stopped`; event RDS ghi `DB instance stopped` lúc 04:47:13 UTC. Cost Explorer kỳ tháng 12 trả `-0.0000019867 USD` cho cả ba metric, nhưng vẫn không giải thích được Console Home `$2.40` ngày 31/12. Probe `SLEEP(2)` chưa xuất hiện trong kết quả lọc CloudWatch Logs. Worklog giờ thực tế, Sysbench/throughput dài và video demo vẫn chưa hoàn tất.
 
 ## 8. Hỗ trợ AI
 

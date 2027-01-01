@@ -27,7 +27,7 @@ CloudShell UTC clock at the start of the session: `2027-01-01 04:34:35 UTC`.
 | Slow-query log group tags | Added and verified the same `Project` and `Owner` tags |
 | Slow-query log retention | Set to 30 days; `StoredBytes=5138` |
 | Slow-query probe | `SELECT SLEEP(2)` returned successfully through SSM, but a subsequent `filter-log-events` query returned `[]`. This probe is not evidence of a newly delivered CloudWatch event. Earlier dated CloudWatch event evidence remains in the 30/12 transcript and image. |
-| Cost Explorer, Dec 2026 | Aggregate `UnblendedCost` and `NetUnblendedCost` both returned `-0.0000019867 USD`; this does not reconcile the earlier Console Home display of `$2.40` |
+| Cost Explorer, Dec 2026 | Aggregate `UnblendedCost`, `NetUnblendedCost`, and `AmortizedCost` each returned `-0.0000019867 USD`. Grouped values included EC2 - Other `0.0000023942 USD`, RDS `-0.0000000001 USD`, and AmazonCloudWatch `-0.0000019516 USD`; other listed services returned zero. This does not reconcile the earlier Console Home display of `$2.40` |
 
 ## CLI transcript summary
 
@@ -62,11 +62,32 @@ Project: mysql-query-performance-optimization
 
 aws logs filter-log-events --log-group-name /aws/rds/instance/database-1/slowquery --limit 10
 [] (after today's SLEEP(2) probe)
+
+aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2027-01-01 --granularity MONTHLY --metrics UnblendedCost NetUnblendedCost AmortizedCost
+UnblendedCost: -0.0000019867 USD
+NetUnblendedCost: -0.0000019867 USD
+AmortizedCost: -0.0000019867 USD
+Grouped EC2 - Other: 0.0000023942 USD
+Grouped Amazon Relational Database Service: -0.0000000001 USD
+Grouped AmazonCloudWatch: -0.0000019516 USD
 ```
 
 The `COUNT(*)`, index, TLS and SSM commands were run through AWS Systems Manager on the EC2 instance. The MySQL defaults file was used locally on EC2; its contents were not printed.
 
 ## Cleanup
 
-Stop requests were sent to EC2 and RDS after the checks. EC2 reached `stopped`. RDS was still `stopping` at the last CLI response recorded in this transcript session; confirm `stopped` in a later status check before describing RDS as fully stopped.
+Stop requests were sent to EC2 and RDS after the checks.
+
+```text
+aws rds describe-events --source-type db-instance --source-identifier database-1
+DB instance shutdown: 2027-01-01T04:40:56.158000+00:00
+DB instance stopped: 2027-01-01T04:47:13.733000+00:00
+
+Final CLI check at 2027-01-01 04:51:33 UTC
+AWS account: 637423272984
+EC2 i-0dc324b919a49930a: stopped
+RDS database-1: stopped
+```
+
+Both resources are confirmed stopped. The final status and the RDS stop event are recorded in this transcript.
 

@@ -21,7 +21,7 @@
 | Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
 | Kiểm tra chi phí và cleanup 31/12 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md), [`aws-2026-12-31-ec2-stopped.jpg`](aws-2026-12-31-ec2-stopped.jpg), [`quytchin-rds-stopped-final-2026-12-31.md`](quytchin-rds-stopped-final-2026-12-31.md), [`aws-2026-12-31-rds-stopped-final.jpg`](aws-2026-12-31-rds-stopped-final.jpg) | Ảnh AWS Console xác nhận EC2 `Stopped`, RDS `Stopped temporarily`, account và region; Cost Explorer và Console Home hiển thị số khác nhau, chưa chốt chi phí cuối kỳ |
-| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count chính xác, indexes, TLS, SSM, PI support, dashboard/stack, log group tags và retention; ghi rõ probe mới chưa xuất hiện trong CloudWatch và RDS còn `stopping` ở lần phản hồi cuối |
+| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count chính xác, indexes, TLS, SSM, PI support, dashboard/stack, log group tags và retention; probe mới chưa xuất hiện trong CloudWatch; CLI cuối xác nhận EC2/RDS đã `stopped` |
 
 ## Cách đọc bộ minh chứng
 
