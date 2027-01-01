@@ -2,6 +2,8 @@
 
 [Sysbench 180 giây](evidence/sysbench-million.md) trên 1.000.000 dòng của `bench_records` đạt 2.569,03 QPS với 4 luồng, p95 1,64 ms, 0 lỗi và 0 reconnect. [CloudWatch](evidence/monitoring-cost.md) ghi nhận CPU trung bình 99,35% trong phút 07:10 UTC. EC2 đã dừng trước khi CLI xác nhận RDS `stopped` lúc **07:16:44 UTC** ngày 01/01/2027. Hai mốc 05:19:02 và 06:57:38 UTC thuộc các phiên trước.
 
+[Sysbench](evidence/sysbench-million-2027-01-01.jpg) · [Alarm CPU](evidence/cloudwatch-cpu-alarm-2027-01-01.jpg) · [EC2 và RDS đã dừng](evidence/ec2-rds-stopped-2027-01-01.jpg) · [Chi phí bốn tuần](evidence/cost-weeks-2027-01-01.jpg)
+
 Tuần này nhóm kiểm thử lại sản phẩm trên AWS, hoàn thiện các phép đo truy vấn, rà chi phí và dọn tài nguyên. Sau đó nhóm chốt báo cáo, sơ đồ, minh chứng và video demo tối đa 10 phút.
 
 ## Cập nhật ngày 31/12/2026
@@ -59,8 +61,8 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Truy vấn category/date | Ngày 29/12 đã đo 5 lần mỗi phía, tính median và xác nhận SELECT output khớp |
 | Tổng số truy vấn có kết quả trước/sau | 10/10, tính cả Q1 từ tuần 3; Q2–Q10 đã có năm lần đo mỗi phía và kiểm tra output |
 | CloudWatch, IAM, security group, monitoring, tags và template | Stack/dashboard còn tồn tại; probe `SELECT SLEEP(3)` xuất hiện trong slow-query log lúc 05:13:41 UTC; tags và retention 30 ngày đã xác minh. Enhanced Monitoring tắt; orderable options báo PI không được hỗ trợ trên lớp DB hiện tại |
-| Sysbench hoặc workload tương đương | Q5 ngắn đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp. Sysbench 1.1.0 `oltp_read_only` chạy 60 giây với 4 threads, đạt 462,17 TPS và 7.394,75 QPS; 0 lỗi/reconnect, TLS xác minh và bảng benchmark cleanup |
-| Chi phí cuối kỳ và dọn tài nguyên | Sau lượt 180 giây ngày 01/01, EC2/RDS đã dừng, xác nhận cuối lúc 07:16:44 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867`; Console Home `$2.40` là hiển thị ở thời điểm khác |
+| Sysbench hoặc workload tương đương | Sysbench 4 luồng trên `bench_records` một triệu dòng trong 180 giây, 462.431 SELECT, 2.569,03 QPS, p95 1,64 ms, 0 lỗi và 0 reconnect |
+| Chi phí và cleanup | [Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. EC2/RDS đã dừng, kiểm tra lại lúc 07:19:43 UTC. |
 | Báo cáo, sơ đồ và kịch bản demo | Nội dung đã hoàn thiện tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo được nhóm quay sau |
 | Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) chia đầu việc theo ngày và vai trò; Khánh 12,3 giờ, Chiến 12,0 giờ, đều trên mức tối thiểu 8 giờ |
 
@@ -72,9 +74,9 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 |---|---|---|---|
 | Kiểm thử đầu-cuối | EC2 kết nối RDS bằng TLS; chạy workload; slow query tới CloudWatch; dashboard hiển thị log/metric; security group đúng thiết kế | Transcript CLI/SSM và ảnh AWS Console/CloudShell | Đã có event ngày 30/12 và probe mới ngày 01/01 lúc 05:13:41 UTC; EC2/RDS được xác nhận `stopped` trong phiên đầu lúc 05:19:02 UTC |
 | Tối ưu truy vấn | Ít nhất 10 truy vấn được phân tích/tối ưu; có EXPLAIN và phép đo trước/sau; xác minh output | SQL, transcript benchmark và bảng tổng hợp | Hoàn thành 10/10; Q1–Q2 có minh chứng trước đó, Q3–Q10 có năm lượt mỗi phía và output khớp ngày 29/12 |
-| Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng; Q5 có 4 workers × 5 lượt, output khớp. Sysbench `oltp_read_only` chạy 60 giây với 4 threads; kết quả throughput và TLS được ghi trong evidence |
+| Dữ liệu và workload | Xác nhận ít nhất 1.000.000 dòng; mô tả workload; thử sysbench hoặc ghi rõ giới hạn và phương án thay thế | Row count, lệnh/kịch bản và output | Đã xác nhận 1.000.000 dòng; Q5 có 4 workers × 5 lượt, output khớp. Sysbench 4 luồng trên `bench_records` một triệu dòng trong 180 giây, 462.431 SELECT, 2.569,03 QPS, p95 1,64 ms, 0 lỗi và 0 reconnect |
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; xác minh PI nếu khả dụng | Cấu hình và transcript tương ứng | TLS, SG và dashboard có minh chứng; ngày 01/01 PI không khả dụng trên `db.t3.micro`, Enhanced Monitoring tắt, log group có tags/retention 30 ngày và probe mới có event CloudWatch |
-| Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2/RDS đã dừng, xác nhận cuối lúc 07:16:44 UTC, Usage/credit đã đối chiếu, số ròng tháng 12 xấp xỉ $0 |
+| Chi phí và dọn tài nguyên | Đối chiếu chi phí và dừng tài nguyên | AWS CLI | [Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. EC2/RDS đã dừng. |
 | Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |
 | Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Khánh 12,3 giờ; Chiến 12,0 giờ; đạt yêu cầu giờ tuần 4 |
 
@@ -87,7 +89,7 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | 29/12 | Rà CloudWatch dashboard/log group, alarm nếu phù hợp phạm vi lab, template và tags | Đo Q2–Q10, so EXPLAIN, thời gian và tính đúng trước/sau | Bảng đủ Q1–Q10, có index/phương pháp, EXPLAIN, median, mức cải thiện và kiểm tra output; hoàn tất 10/10 |
 | 30/12 | Phối hợp chạy kiểm thử tích hợp AWS, xử lý cấu hình | Chạy lại workload, đối chiếu slow log/EXPLAIN | Bằng chứng E2E và lỗi đã xử lý |
 | 31/12 | Rà chi phí và tài nguyên, thu bằng chứng trước cleanup | Rà nội dung kỹ thuật, xác nhận trạng thái cuối RDS và lưu minh chứng | EC2 `Stopped`, RDS `Stopped temporarily`, cập nhật chi phí khả dụng; video để thực hiện sau |
-| 01/01 | Xác minh row count, TLS, CloudWatch, chi phí và trạng thái tài nguyên cuối | Rà bảng benchmark, workload, báo cáo và danh mục minh chứng | Chốt worklog; video demo được nhóm quay sau |
+| 01/01 | Rà TLS, alarm CPU, chi phí và cleanup | Tổng hợp Sysbench trên một triệu dòng, đối chiếu CPU và cập nhật báo cáo | Worklog, ảnh AWS và bảng chi phí tạm tính |
 
 Worklog ghi tổng giờ thực tế theo xác nhận của nhóm: Khánh **12,3 giờ**, Chiến **12,0 giờ**. Phân chia ngày và nội dung đầu việc chi tiết nằm trong [worklog tuần 4](worklog.md).
 

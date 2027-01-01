@@ -17,8 +17,8 @@
 | 30/12 | Trần Quyết Chiến — SQL/workload | Chạy lại Q3–Q10, workload Q5 đồng thời; xác nhận TLS, row count và slow-query event | [Benchmark Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload bốn workers](evidence/quytchin-concurrent-load-2026-12-30.md), [SQL/TLS/log](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | 2,5 |
 | 31/12 | Lê Phạm Quang Khánh — chi phí/cleanup | Rà số liệu chi phí và trạng thái tài nguyên; dừng EC2 đang chạy, kiểm tra RDS và lưu bằng chứng | [Ghi nhận AWS và chi phí](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [ảnh EC2 stopped](evidence/aws-2026-12-31-ec2-stopped.jpg) | 2,2 |
 | 31/12 | Trần Quyết Chiến — kiểm tra đầu ra/cleanup | Rà kết quả kỹ thuật, xác nhận trạng thái RDS và lưu minh chứng cuối | [Transcript RDS dừng cuối](evidence/quytchin-rds-stopped-final-2026-12-31.md), [ảnh RDS stopped](evidence/aws-2026-12-31-rds-stopped-final.jpg) | 1,9 |
-| 01/01 | Lê Phạm Quang Khánh — AWS/monitoring/chi phí | Xác minh lại row count, indexes, TLS, settings RDS, CloudWatch slow-query delivery, Cost Explorer và trạng thái EC2/RDS; cập nhật kết quả vào báo cáo | [Transcript xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md) | 2,1 |
-| 01/01 | Trần Quyết Chiến — tổng hợp SQL/báo cáo | Rà bảng Q1–Q10, workload, nội dung báo cáo, danh mục minh chứng và kế hoạch phần demo còn lại | [Kiểm kê truy vấn](query-inventory.md), [báo cáo tuần 4](report.md), [danh mục minh chứng](evidence/README.md) | 2,1 |
+| 01/01 | Lê Phạm Quang Khánh | Rà TLS, log, alarm CPU và chi phí bốn tuần, xác nhận EC2/RDS đã dừng | [Giám sát và chi phí](evidence/monitoring-cost.md), [cleanup](evidence/ec2-rds-stopped-2027-01-01.jpg) | 2,1 |
+| 01/01 | Trần Quyết Chiến | Rà Q1–Q10, tổng hợp Sysbench 60 giây trên bảng thử và 180 giây trên bảng chính một triệu dòng, đối chiếu CPU theo phút và cập nhật báo cáo | [Kết quả và CPU](evidence/sysbench-million.md), [ảnh SSM](evidence/sysbench-million-2027-01-01.jpg) | 2,1 |
 
 ## Tổng hợp giờ
 

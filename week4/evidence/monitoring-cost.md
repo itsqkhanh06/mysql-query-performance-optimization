@@ -2,6 +2,24 @@
 
 Tài khoản Learner Lab 637423272984, vùng us-east-1.
 
+## Chi phí bốn tuần theo ngày UTC
+
+[Ảnh Cost Explorer qua CloudShell](cost-weeks-2027-01-01.jpg) lúc 07:23:47 UTC ngày 01/01/2027. Số liệu toàn tài khoản lab, không lọc theo tag. Nhóm chia theo ngày kết thúc báo cáo trên FIT, tính cả ngày đầu và ngày cuối mỗi hàng.
+
+| Tuần | Khoảng ngày | Usage (USD) | Credit (USD) |
+|---|---|---:|---:|
+| 1 | 04–11/12 | 0,0007212000 | −0,0007212000 |
+| 2 | 12–18/12 | 0,4955247222 | −0,4955247269 |
+| 3 | 19–25/12 | 0,9545283661 | −0,9545286447 |
+| 4 | 26/12–01/01 | 1,2011757178 | −1,2011774212 |
+| **Tạm tính** | **04/12/2026–01/01/2027** | **2,6519500061** | **−2,6519519928** |
+
+Ròng −0,0000019867 USD, làm tròn 0,00 USD. AWS trả `Estimated=true` và không có nhóm phí ngày 01/01. Tuần 4 mới có số liệu đến 31/12. Chưa thể kết luận các lượt chạy ngày 01/01 miễn phí. Khi AWS cập nhật, chạy lại cùng kỳ với ngày kết thúc loại trừ 02/01.
+
+```sh
+aws ce get-cost-and-usage --region us-east-1 --time-period Start=2026-12-04,End=2027-01-02 --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=RECORD_TYPE --output json
+```
+
 ## Giám sát RDS
 
 CloudWatch đã nhận alarm `mysql-week4-db1-cpu` cho `database-1`. Nhóm chọn ngưỡng CPU trung bình từ 80% trong ba phút liên tiếp để tránh cảnh báo do một đợt tăng ngắn. Khi RDS dừng, dữ liệu thiếu được xử lý bằng `notBreaching`. Theo dõi trạng thái trong CloudWatch, chưa cấu hình SNS.

@@ -23,6 +23,7 @@
 | Kiểm tra chi phí và cleanup 31/12–01/01 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md), [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md), [`aws-2026-12-31-ec2-stopped.jpg`](aws-2026-12-31-ec2-stopped.jpg), [`quytchin-rds-stopped-final-2026-12-31.md`](quytchin-rds-stopped-final-2026-12-31.md), [`aws-2026-12-31-rds-stopped-final.jpg`](aws-2026-12-31-rds-stopped-final.jpg) | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer tách Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867` |
 | AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention và slow-query event lúc 05:13:41 UTC và mốc dừng phiên đầu 05:19:02 UTC |
 | Alarm và chi phí | [Đối chiếu AWS](monitoring-cost.md) | CPU, hỗ trợ PI và Usage theo ngày |
+| Chi phí tuần 1–4 | [Ảnh CloudShell](cost-weeks-2027-01-01.jpg) | Usage và Credit tạm tính, ngày 01/01 chưa có nhóm phí |
 | Sysbench throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Sysbench 1.1.0, workload read-only 60 giây, TPS/QPS/latency, TLS và cleanup bảng thử |
 | Tải trên bảng chính | [Sysbench 180 giây](sysbench-million.md) | 1.000.000 dòng, 462.431 SELECT, CPU và latency |
 | Sysbench 01/01 | [Ảnh kết quả SSM](sysbench-million-2027-01-01.jpg) | 1.000.000 dòng, 462.431 lượt đọc trong 180 giây, p95 1,64 ms |
