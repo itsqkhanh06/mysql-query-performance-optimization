@@ -57,7 +57,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | CloudWatch, IAM, security group, monitoring, tags và template | Stack/dashboard còn tồn tại; probe `SELECT SLEEP(3)` xuất hiện trong slow-query log lúc 05:13:41 UTC; tags và retention 30 ngày đã xác minh. Enhanced Monitoring tắt; orderable options báo PI không được hỗ trợ trên lớp DB hiện tại |
 | Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
 | Chi phí cuối kỳ và dọn tài nguyên | Ngày 01/01, EC2/RDS `stopped` lúc 05:19:02 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867`; Console Home `$2.40` là hiển thị ở thời điểm khác |
-| Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
+| Báo cáo, sơ đồ và kịch bản demo | Nội dung đã hoàn thiện tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo được nhóm quay sau |
 | Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) chia đầu việc theo ngày và vai trò; Khánh 12,3 giờ, Chiến 12,0 giờ, đều trên mức tối thiểu 8 giờ |
 
 Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventory.md](query-inventory.md).

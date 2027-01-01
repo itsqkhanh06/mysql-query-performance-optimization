@@ -17,7 +17,7 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | CloudWatch | Dashboard, metric và slow-query event đã được ghi nhận; probe `SELECT SLEEP(3)` xuất hiện lúc 05:13:41 UTC với `Query_time=3.000286`; log group có tags và retention 30 ngày | Đã xác minh end-to-end |
 | Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
 | IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
-| Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
+| Báo cáo, sơ đồ, evidence index, demo script | Nội dung tuần 4 đã hoàn thiện trong repo | Video demo được nhóm quay sau theo kế hoạch |
 | Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench chưa chạy nên chưa có throughput kéo dài | Workload ngắn đã hoàn thành; giới hạn throughput được ghi rõ |
 | Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
 | Worklog giờ thực tế | Khánh 12,3 giờ; Chiến 12,0 giờ, đều vượt mức tối thiểu 8 giờ | Đã cập nhật theo ngày trong [worklog tuần 4](worklog.md) |
