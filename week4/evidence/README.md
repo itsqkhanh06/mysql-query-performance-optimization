@@ -21,7 +21,8 @@
 | Xác minh tích hợp và trạng thái cuối | [`khanh-aws-integration-final-2026-12-30.md`](khanh-aws-integration-final-2026-12-30.md) | Learner Lab flow, LabRole/SSM, cấu hình bảo mật và trạng thái RDS Console sau kiểm tra |
 | Chi phí | [`aws-cost-explorer-2026-12-30.md`](aws-cost-explorer-2026-12-30.md) | Cost Explorer ước tính kỳ tháng 12/2026 là $2.22; AWS nêu rõ đây chưa phải số cuối kỳ |
 | Kiểm tra chi phí và cleanup 31/12–01/01 | [`khanh-aws-cost-cleanup-2026-12-31.md`](khanh-aws-cost-cleanup-2026-12-31.md), [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md), [`aws-2026-12-31-ec2-stopped.jpg`](aws-2026-12-31-ec2-stopped.jpg), [`quytchin-rds-stopped-final-2026-12-31.md`](quytchin-rds-stopped-final-2026-12-31.md), [`aws-2026-12-31-rds-stopped-final.jpg`](aws-2026-12-31-rds-stopped-final.jpg) | EC2 `Stopped`, RDS `Stopped temporarily`; Cost Explorer tách Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867` |
-| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention và slow-query event lúc 05:13:41 UTC; sau lượt benchmark bổ sung EC2/RDS đã `stopped` lúc 06:57:38 UTC |
+| AWS verification 01/01 | [`aws-verification-2027-01-01.md`](aws-verification-2027-01-01.md) | Xác nhận row count, indexes, TLS, SSM, PI support, dashboard/stack, log group tags/retention và slow-query event lúc 05:13:41 UTC và mốc dừng phiên đầu 05:19:02 UTC |
+| Alarm và chi phí | [Đối chiếu AWS](monitoring-cost.md) | CPU, hỗ trợ PI và Usage theo ngày |
 | Sysbench throughput 01/01 | [`sysbench-throughput-attempt-2027-01-01.md`](sysbench-throughput-attempt-2027-01-01.md) | Sysbench 1.1.0, workload read-only 60 giây, TPS/QPS/latency, TLS và cleanup bảng thử |
 
 ## Cách đọc bộ minh chứng

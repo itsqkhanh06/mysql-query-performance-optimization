@@ -37,6 +37,6 @@ flowchart LR
 - RDS không public. Inbound DB port 3306 được giới hạn theo security group của EC2 client.
 - Kết nối benchmark xác nhận TLS `TLS_AES_256_GCM_SHA384`.
 - `LabInstanceProfile`/`LabRole` do Learner Lab cung cấp; không tạo IAM role riêng.
-- CloudFormation template tuần 3 tạo dashboard. Template không tạo alarm.
+- CloudFormation tuần 3 tạo dashboard. Tuần 4 bổ sung [alarm CPU](monitoring/rds-cpu.json) qua AWS CLI cho RDS database-1. CloudWatch chuyển sang ALARM khi CPU trung bình đạt từ 80% trong ba phút liên tiếp.
 - Performance Insights đã tắt; Enhanced Monitoring đã tắt theo giới hạn lab.
 - Sơ đồ phản ánh luồng dịch vụ, không khẳng định các tài nguyên đang chạy liên tục. EC2 và RDS được dừng sau các phiên kiểm thử để hạn chế chi phí.

@@ -1,0 +1,27 @@
+{
+  "AlarmName": "mysql-week4-db1-cpu",
+  "Namespace": "AWS/RDS",
+  "MetricName": "CPUUtilization",
+  "Dimensions": [
+    {
+      "Name": "DBInstanceIdentifier",
+      "Value": "database-1"
+    }
+  ],
+  "Statistic": "Average",
+  "Period": 60,
+  "EvaluationPeriods": 3,
+  "Threshold": 80,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "TreatMissingData": "notBreaching",
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "mysql-query-performance-optimization"
+    },
+    {
+      "Key": "Owner",
+      "Value": "Khanh-Chien"
+    }
+  ]
+}
