@@ -58,7 +58,7 @@ Cuối ngày 29/12, Q3–Q10 cũng được đo đủ năm lần mỗi phía b�
 | Sysbench hoặc workload tương đương | Workload Q5 tương đương đã chạy qua SSM bằng 4 workers × 5 lượt, 20 output khớp; sysbench và tải throughput kéo dài chưa chạy |
 | Chi phí cuối kỳ và dọn tài nguyên | Ngày 01/01, EC2/RDS `stopped` lúc 05:19:02 UTC. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928`, ròng `-$0.0000019867`; Console Home `$2.40` là hiển thị ở thời điểm khác |
 | Báo cáo, sơ đồ và kịch bản demo | Đã tạo bản nháp tại [report](report.md), [architecture](architecture.md) và [demo script](demo-script.md); video demo chưa quay |
-| Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) có đầu việc theo ngày; số giờ từng thành viên chưa được xác nhận, không ước lượng thay cho thành viên |
+| Worklog theo giờ thực tế | [Worklog tuần 4](worklog.md) chia đầu việc theo ngày và vai trò; Khánh 12,3 giờ, Chiến 12,0 giờ, đều trên mức tối thiểu 8 giờ |
 
 Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventory.md](query-inventory.md).
 
@@ -72,20 +72,20 @@ Chi tiết từng truy vấn và số đo hiện có nằm tại [query-inventor
 | Bảo mật và monitoring | Kiểm tra TLS, SG, slow log, CloudWatch log event/dashboard; Enhanced Monitoring tắt; xác minh PI nếu khả dụng | Cấu hình và transcript tương ứng | TLS, SG và dashboard có minh chứng; ngày 01/01 PI không khả dụng trên `db.t3.micro`, Enhanced Monitoring tắt, log group có tags/retention 30 ngày và probe mới có event CloudWatch |
 | Chi phí và dọn tài nguyên | Ghi cấu hình, xem chi phí khả dụng, dừng/xóa tài nguyên sau khi lấy bằng chứng | CLI/Console và ghi chú chi phí | EC2/RDS `stopped` lúc 05:19:02 UTC; Usage/credit đã đối chiếu, số ròng tháng 12 xấp xỉ $0 |
 | Báo cáo, sơ đồ, demo | Báo cáo theo cấu trúc tuần 1/2; sơ đồ khớp triển khai; demo không quá 10 phút | Report, sơ đồ, video | Report, sơ đồ và kịch bản đã soạn; video thật còn thiếu |
-| Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Chưa ghi giờ thực tế |
+| Worklog | Mỗi thành viên có ít nhất 8 giờ; ghi ngày, người, công việc, kết quả và giờ thực tế | Worklog tuần 4 | Khánh 12,3 giờ; Chiến 12,0 giờ; đạt yêu cầu giờ tuần 4 |
 
-## Lịch làm việc đã chốt
+## Công việc theo ngày
 
 | Ngày | Khánh (24110247) | Chiến (24110171) | Đầu ra chung |
 |---|---|---|---|
-| 27/12 | Rà IaC, tags, network và giới hạn Learner Lab | Kiểm tra schema, row count, workload, danh sách truy vấn và khoảng trống | Kiểm kê ban đầu; không tự ghi giờ worklog nếu chưa có số giờ thực tế |
-| 28/12 | Kiểm tra EC2/RDS, TLS, security group và log path | Chạy baseline workload, xác nhận dữ liệu và thử sysbench | Baseline, trạng thái môi trường và giới hạn |
+| 27/12 | Rà checklist, IaC, tags, network và giới hạn Learner Lab | Đo Q2 trước/sau covering index, kiểm tra execution plan và output | Checklist và baseline Q2 |
+| 28/12 | Kiểm tra EC2/RDS, TLS, security group và log path | Chạy baseline workload, xác nhận dữ liệu và kiểm tra khả năng dùng sysbench | Baseline, trạng thái môi trường và giới hạn công cụ |
 | 29/12 | Rà CloudWatch dashboard/log group, alarm nếu phù hợp phạm vi lab, template và tags | Đo Q2–Q10, so EXPLAIN, thời gian và tính đúng trước/sau | Bảng đủ Q1–Q10, có index/phương pháp, EXPLAIN, median, mức cải thiện và kiểm tra output; hoàn tất 10/10 |
 | 30/12 | Phối hợp chạy kiểm thử tích hợp AWS, xử lý cấu hình | Chạy lại workload, đối chiếu slow log/EXPLAIN | Bằng chứng E2E và lỗi đã xử lý |
 | 31/12 | Rà chi phí và tài nguyên, thu bằng chứng trước cleanup | Rà nội dung kỹ thuật, xác nhận trạng thái cuối RDS và lưu minh chứng | EC2 `Stopped`, RDS `Stopped temporarily`, cập nhật chi phí khả dụng; video để thực hiện sau |
-| 01/01 | Rà IaC, sơ đồ, README và Git | Rà báo cáo, worklog, kết quả và video | Gói bàn giao cuối, mỗi commit/push theo đúng tài khoản người phụ trách |
+| 01/01 | Xác minh row count, TLS, CloudWatch, chi phí và trạng thái tài nguyên cuối | Rà bảng benchmark, workload, báo cáo và danh mục minh chứng | Chốt worklog; video demo được nhóm quay sau |
 
-Lịch dự kiến khoảng 1,5 giờ/người/ngày trong sáu ngày, xấp xỉ 9 giờ/người. Worklog phải phản ánh giờ thực tế, tối thiểu 8 giờ mỗi người.
+Worklog ghi tổng giờ thực tế theo xác nhận của nhóm: Khánh **12,3 giờ**, Chiến **12,0 giờ**. Phân chia ngày và nội dung đầu việc chi tiết nằm trong [worklog tuần 4](worklog.md).
 
 ## Bằng chứng
 

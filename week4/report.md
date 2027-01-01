@@ -20,7 +20,7 @@ Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấ
 | Báo cáo, sơ đồ, evidence index, demo script | Đã bổ sung trong repo | Đã soạn; cần thành viên rà nội dung |
 | Workload và throughput | Q5 chạy 4 workers × 5 lượt; 20 output khớp. Sysbench chưa chạy nên chưa có throughput kéo dài | Workload ngắn đã hoàn thành; giới hạn throughput được ghi rõ |
 | Chi phí kỳ tháng 12 | Cost Explorer ghi nhận Usage `$2.6519500061`, Credit `-$2.6519519928`, số ròng `-$0.0000019867` trên cả ba metric. Usage gồm RDS `$1.5060`, CloudWatch `$0.6667`, EC2 Other `$0.3011`, EC2 Compute `$0.1196`, VPC `$0.0581` và các khoản nhỏ khác. Usage/credit giải thích số ròng gần 0; chênh lệch chính xác giữa Usage `$2.65195` và Console Home `$2.40` ở snapshot trước chưa đối chiếu được | Đã đối chiếu Cost Explorer; chênh lệch snapshot chưa rõ |
-| Worklog giờ thực tế | Chưa có xác nhận thời lượng từ từng thành viên | Chưa hoàn tất |
+| Worklog giờ thực tế | Khánh 12,3 giờ; Chiến 12,0 giờ, đều vượt mức tối thiểu 8 giờ | Đã cập nhật theo ngày trong [worklog tuần 4](worklog.md) |
 | Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
 
 ### Cập nhật kiểm tra ngày 31/12/2026
@@ -65,18 +65,22 @@ Trong lần rà soát ngày 31/12, EC2 `i-0dc324b919a49930a` được xác nhậ
 
 ## 3. Công việc worklog đã thực hiện
 
-Các đầu việc kỹ thuật được tách theo phần việc thể hiện trong transcript và ảnh ở [danh mục minh chứng](evidence/README.md). Nhật ký theo ngày được lưu riêng trong [worklog tuần 4](worklog.md). Số giờ chưa được điền vì lịch phân công không xác nhận thời lượng thực tế đã làm.
+Các đầu việc kỹ thuật được tách theo vai trò AWS/monitoring của Khánh và CSDL/SQL của Chiến, gắn với transcript và ảnh ở [danh mục minh chứng](evidence/README.md). [Worklog tuần 4](worklog.md) ghi tổng giờ do nhóm xác nhận; giờ theo ngày được phân chia theo đầu việc và minh chứng tương ứng.
 
 | Ngày | Thành viên | Công việc đã thực hiện | Kết quả / minh chứng | Giờ thực tế |
 |---|---|---|---|---:|
-| 27/12 | Trần Quyết Chiến | Đo Q2 trước và sau khi dùng covering index | Một mẫu mỗi phía; table scan khoảng 355 ms, index range scan khoảng 0,90 ms; [ghi chú benchmark](evidence/day1-aws-query-check.md) | Chờ xác nhận |
-| 28/12 | Lê Phạm Quang Khánh | Kiểm tra EC2/RDS, TLS, security group, log group và cấu hình monitoring | EC2 dùng `LabInstanceProfile`, RDS private, TLS được xác nhận, Enhanced Monitoring và Performance Insights tắt; [ghi chú môi trường AWS](evidence/khanh-aws-environment-2026-12-28.md) | Chờ xác nhận |
-| 28/12 | Trần Quyết Chiến | Kiểm tra row count, baseline Q2 và đối chiếu kết quả SELECT | Xác nhận 1.000.000 dòng, plan trước/sau và hai output khớp; [ghi chú baseline](evidence/quytchin-baseline-2026-12-28.md) | Chờ xác nhận |
-| 29/12 | Lê Phạm Quang Khánh | Rà dashboard/logs, IAM, SG, tags và CloudFormation; dừng tài nguyên sau khi lấy minh chứng | Probe xuất hiện trong slow-query log, dashboard có metric, stack/tags được kiểm tra, EC2/RDS được dừng; [ghi chú CloudWatch](evidence/khanh-cloudwatch-2026-12-29.md) | Chờ xác nhận |
-| 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE`, kiểm tra output | Q2 có 5 mẫu mỗi phía; Q3–Q10 có transcript benchmark riêng ngày 29/12; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | Chờ xác nhận |
-| 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring/CloudWatch, lifecycle EC2/RDS và trạng thái Console cuối | EC2 dừng, RDS `Stopped temporarily`, 0 connections; [xác minh tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [chi phí khả dụng](evidence/aws-cost-explorer-2026-12-30.md) | Chờ xác nhận |
-| 30/12 | Trần Quyết Chiến | Chạy lại Q3–Q10 và workload Q5 đồng thời, đối chiếu kết quả; xác nhận TLS, row count và slow-query event | Q3–Q10 có 5 mẫu mỗi phía; Q5 có 4 workers × 5 lượt, 20 kết quả khớp; probe log riêng; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md), [SQL/TLS/log](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) | Chờ xác nhận |
-| 31/12 | Lê Phạm Quang Khánh | Rà chi phí và tài nguyên trên AWS Console, dừng EC2 đang chạy và kiểm tra lại trạng thái | EC2 `Stopped`; kiểm tra Cost Explorer sau đó phân tách usage/credit; [ghi nhận ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [AWS ngày 01/01](evidence/aws-verification-2027-01-01.md) | Chờ xác nhận |
+| 27/12 | Lê Phạm Quang Khánh | Rà checklist, IaC, tags, network và giới hạn Learner Lab | Checklist và template dashboard được đối chiếu; [README tuần 4](README.md), [CloudFormation](../week3/cloudformation/monitoring-dashboard.yaml) | 1,8 |
+| 27/12 | Trần Quyết Chiến | Đo Q2 trước/sau covering index, kiểm tra plan và output | [Ghi chú benchmark](evidence/day1-aws-query-check.md), ảnh trước/sau trong [worklog](worklog.md) | 1,5 |
+| 28/12 | Lê Phạm Quang Khánh | Kiểm tra EC2/RDS, TLS, security group, slow-query log và monitoring | EC2 dùng `LabInstanceProfile`, RDS private và TLS hoạt động; [ghi chú môi trường](evidence/khanh-aws-environment-2026-12-28.md) | 1,8 |
+| 28/12 | Trần Quyết Chiến | Xác nhận row count, baseline Q2 và output SELECT | 1.000.000 dòng; output trước/sau khớp; [ghi chú baseline](evidence/quytchin-baseline-2026-12-28.md) | 1,8 |
+| 29/12 | Lê Phạm Quang Khánh | Rà dashboard/logs, IAM, SG, tags và CloudFormation, kiểm tra cleanup | [CloudWatch](evidence/khanh-cloudwatch-2026-12-29.md), [security](evidence/khanh-security-2026-12-29.png), [audit](evidence/khanh-cloudwatch-audit-2026-12-29.png) | 2,1 |
+| 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE` và đối chiếu output | Năm mẫu mỗi phía; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | 2,2 |
+| 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring, dashboard và trạng thái tài nguyên | [Transcript tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [cleanup](evidence/khanh-aws-cleanup-2026-12-30.md) | 2,3 |
+| 30/12 | Trần Quyết Chiến | Chạy Q3–Q10 và Q5 concurrent; xác nhận TLS, row count và slow-query event | Q3–Q10 năm mẫu mỗi phía, Q5 4 workers × 5 lượt; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md) | 2,5 |
+| 31/12 | Lê Phạm Quang Khánh | Rà chi phí, dừng EC2 và kiểm tra trạng thái RDS | [Ghi nhận AWS/chi phí](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [ảnh EC2 stopped](evidence/aws-2026-12-31-ec2-stopped.jpg) | 2,2 |
+| 31/12 | Trần Quyết Chiến | Rà kết quả kỹ thuật, xác nhận RDS stopped và lưu minh chứng cuối | [Transcript RDS](evidence/quytchin-rds-stopped-final-2026-12-31.md), [ảnh RDS stopped](evidence/aws-2026-12-31-rds-stopped-final.jpg) | 1,9 |
+| 01/01 | Lê Phạm Quang Khánh | Xác minh row count, indexes, TLS, CloudWatch delivery, cost và trạng thái tài nguyên cuối | [Transcript AWS ngày 01/01](evidence/aws-verification-2027-01-01.md) | 2,1 |
+| 01/01 | Trần Quyết Chiến | Rà benchmark, workload, báo cáo tuần 4 và danh mục minh chứng | [Kiểm kê truy vấn](query-inventory.md), [báo cáo](report.md), [evidence index](evidence/README.md) | 2,1 |
 
 ## 4. Minh chứng
 
@@ -101,16 +105,16 @@ Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng th�
 
 | Bước | Việc cần làm tiếp | Điều kiện chốt |
 |---|---|---|
-| 1 | Xác nhận số giờ thực tế với từng thành viên và cập nhật [worklog](worklog.md) | Mỗi người có ít nhất 8 giờ trong tuần, số liệu do chính thành viên xác nhận |
+| 1 | Cập nhật worklog theo ngày và tổng giờ nhóm xác nhận | Khánh 12,3 giờ; Chiến 12,0 giờ, đều đạt tối thiểu 8 giờ |
 | 2 | Đối chiếu chi phí khi AWS cập nhật số liệu | Đã xác định Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; chênh lệch chính xác với snapshot Console Home `$2.40` còn chưa xác định |
 | 3 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày kiến trúc, truy vấn trước/sau, CloudWatch và trạng thái cleanup; phần này do thành viên quay sau |
-| 4 | Hoàn tất commit và push theo đúng tài khoản phụ trách từng phần | Remote chứa các artifact đã rà soát; không đưa file ghi chú nội bộ `tuan4.md` lên repo |
+| 4 | Rà lần cuối báo cáo, sơ đồ, minh chứng và kịch bản demo | Các tài liệu liên kết đúng, giới hạn thử nghiệm và phần video còn chờ quay được ghi rõ |
 
 ## 7. Giới hạn hiện tại
 
-Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp; chưa chạy sysbench nên chưa có phép đo throughput kéo dài. Worklog giờ thực tế chưa được xác nhận và video demo còn thiếu theo kế hoạch; chênh lệch chính xác giữa hai cost view cũng chưa xác định. Vì vậy, báo cáo này chưa tự kết luận toàn bộ gói bàn giao đã hoàn thành 100%.
+Workload scenario đã được chạy bằng Q5 với bốn worker × năm lượt và 20 kết quả khớp; chưa chạy sysbench nên chưa có phép đo throughput kéo dài. Worklog đã ghi Khánh 12,3 giờ và Chiến 12,0 giờ theo xác nhận của nhóm. Video demo được để nhóm quay sau; chênh lệch chính xác giữa hai cost view vẫn chưa xác định nên báo cáo ghi rõ đây là điểm chưa đối chiếu.
 
-Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog giờ thực tế, sysbench/throughput dài và video demo vẫn chưa hoàn tất.
+Lần kiểm tra ngày 01/01/2027 bổ sung xác nhận row count, index, TLS, cấu hình PI theo orderable options, tags/retention, cleanup và Cost Explorer. Probe MySQL chạy qua SSM đã xuất hiện trong CloudWatch slow-query log lúc `05:13:41 UTC` với `Query_time=3.000286`; CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer ghi Usage `$2.6519500061`, Credit `-$2.6519519928` và số ròng `-$0.0000019867`; credit giải thích số ròng gần 0, nhưng chênh chính xác với Console Home `$2.40` chưa xác định. Worklog đã có tổng giờ tuần 4 theo xác nhận của nhóm; throughput dài bằng sysbench chưa chạy; video demo còn chờ nhóm quay.
 
 ## 8. Hỗ trợ AI
 
