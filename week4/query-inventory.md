@@ -1,4 +1,6 @@
-# Kiểm kê benchmark truy vấn tuần 4
+# Kết quả tối ưu 10 truy vấn MySQL
+
+[Báo cáo](report.md) · [Video demo trên Google Drive](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link) · [Minh chứng](evidence/README.md)
 
 [CloudWatch ghi đủ Q1–Q10](evidence/slowlog-q1-q10.md) khi chạy đồng thời 10 baseline. Các median dưới đây được đo tuần tự.
 

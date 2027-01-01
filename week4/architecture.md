@@ -22,6 +22,7 @@ flowchart LR
   SSM --> EC2
   EC2 -->|MySQL over TLS · TCP 3306| RDS
   ClientSG -. constrains source .-> DbSG
+  RDS -->|CPUUtilization| Alarm[CloudWatch Alarm mysql-week4-db1-cpu]
   RDS --> SlowLog
   SlowLog --> CWLogs
   RDS -->|CPU, connections, read/write latency| Dashboard
@@ -38,5 +39,5 @@ flowchart LR
 - Kết nối benchmark xác nhận TLS `TLS_AES_256_GCM_SHA384`.
 - `LabInstanceProfile`/`LabRole` do Learner Lab cung cấp; không tạo IAM role riêng.
 - CloudFormation tuần 3 tạo dashboard. Tuần 4 bổ sung [alarm CPU](monitoring/rds-cpu.json) qua AWS CLI cho RDS database-1. CloudWatch chuyển sang ALARM khi CPU trung bình đạt từ 80% trong ba phút liên tiếp.
-- Performance Insights đã tắt; Enhanced Monitoring đã tắt theo giới hạn lab.
+- Performance Insights không khả dụng trên cấu hình RDS của lab. Nhóm tắt Enhanced Monitoring theo yêu cầu đề tài.
 - Sơ đồ phản ánh luồng dịch vụ, không khẳng định các tài nguyên đang chạy liên tục. EC2 và RDS được dừng sau các phiên kiểm thử để hạn chế chi phí.

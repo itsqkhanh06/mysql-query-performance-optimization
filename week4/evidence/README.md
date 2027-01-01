@@ -1,5 +1,18 @@
 # Danh mục minh chứng tuần 4
 
+[Video demo trên Google Drive](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link) · [Báo cáo](../report.md) · [Worklog](../worklog.md)
+
+## Kết quả cuối phiên kiểm thử
+
+- [10 sự kiện truy vấn chậm](slowlog-q1-q10.md) · [Ảnh CloudWatch](slowlog-events-2027-01-01.jpg)
+- [Sysbench trên một triệu dòng](sysbench-million.md) · [Ảnh đầu ra](sysbench-million-2027-01-01.jpg)
+- [Cảnh báo CPU](cloudwatch-cpu-alarm-2027-01-01.jpg) · [Chi phí bốn tuần](monitoring-cost.md)
+- [EC2 và RDS đã dừng sau kiểm thử log](slowlog-stop-2027-01-01.jpg)
+
+## Nhật ký minh chứng theo phiên
+
+Các mốc dừng máy và số liệu chi phí trong từng tệp phản ánh thời điểm kiểm tra. Lượt Sysbench 60 giây dùng bảng thử, lượt 180 giây dùng bảng chính. Bảng Q1–Q10 dùng số liệu Q1 tuần 3, Q2 ngày 29/12 và Q3–Q10 ngày 30/12.
+
 | Nhóm | Tệp minh chứng | Nội dung xác nhận |
 |---|---|---|
 | Kiểm tra truy vấn ngày đầu | [`day1-aws-query-check.md`](day1-aws-query-check.md) | Output kiểm tra AWS và truy vấn đầu tuần |
@@ -30,14 +43,3 @@
 | Sysbench 01/01 | [Ảnh kết quả SSM](sysbench-million-2027-01-01.jpg) | 1.000.000 dòng, 462.431 lượt đọc trong 180 giây, p95 1,64 ms |
 | CloudWatch 01/01 | [Ảnh alarm CPU](cloudwatch-cpu-alarm-2027-01-01.jpg) | Trạng thái OK, ngưỡng 80% trong 3 kỳ 60 giây |
 | Dừng tài nguyên 01/01 | [Ảnh EC2 và RDS](ec2-rds-stopped-2027-01-01.jpg) | Kiểm tra lại lúc 07:19:43 UTC, cả hai đều stopped |
-
-## Cách đọc bộ minh chứng
-
-- Transcript có thể kiểm tra lại; ảnh minh họa các trang AWS Console/CloudShell tương ứng.
-- Kết quả ngày 29/12 và 30/12 được giữ riêng. Bảng tổng hợp dùng lượt chạy Q3–Q10 mới nhất ngày 30/12.
-- Workload Q5 bốn worker là phép thử ngắn; Sysbench là lượt đo throughput riêng.
-- Sysbench 1.1.0 đã chạy 60 giây sau khi đồng bộ binary và Lua scripts build từ GitHub; chỉ kết quả run sạch được ghi nhận.
-- `quytchin-rds-q5-post-start-validation-2026-12-30.md` là một truy vấn đọc dữ liệu sau khi mở lab, không phải lượt benchmark đồng thời.
-- `aws-verification-2027-01-01.md` ghi lần lọc đầu trả rỗng và lần probe tiếp theo có event CloudWatch sau độ trễ ingest; trạng thái cleanup sau đó được xác nhận bằng CLI.
-- Tệp ảnh raw hoặc ảnh chưa được liên kết trong nội dung báo cáo không được xem là bằng chứng kết quả mới.
-- Video demo chưa có trong repo; kịch bản dự kiến nằm ở [`../demo-script.md`](../demo-script.md).

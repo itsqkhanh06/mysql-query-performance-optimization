@@ -1,132 +1,343 @@
-# Báo cáo tuần 4 — Hoàn thiện sản phẩm
+# Báo cáo tiến độ tuần 4
 
-[Sysbench 180 giây](evidence/sysbench-million.md) trên 1.000.000 dòng của `bench_records` đạt 2.569,03 QPS với 4 luồng, p95 1,64 ms, 0 lỗi và 0 reconnect. [CloudWatch](evidence/monitoring-cost.md) ghi nhận CPU trung bình 99,35% trong phút 07:10 UTC. EC2 đã dừng trước khi CLI xác nhận RDS `stopped` lúc **07:16:44 UTC** ngày 01/01/2027. Hai mốc 05:19:02 và 06:57:38 UTC thuộc các phiên trước.
+**Tối ưu hiệu năng truy vấn MySQL trên Amazon RDS**
 
-[CloudWatch ghi đủ 10/10 baseline](evidence/slowlog-q1-q10.md) trên 10 kết nối đồng thời lúc 07:33:50 UTC. Query_time từ 2,902243 đến 3,155056 giây, ngưỡng giữ nguyên 1 giây. [Ảnh sự kiện](evidence/slowlog-events-2027-01-01.jpg) và [ảnh xác nhận EC2/RDS dừng lúc 07:39:18 UTC](evidence/slowlog-stop-2027-01-01.jpg).
+Đồ án Điện toán đám mây · Nhóm Databases
 
-**Đề tài:** Tối ưu hiệu năng truy vấn MySQL trên AWS RDS  
-**Môn học:** Cloud Computing — HCMUTE  
-**Giảng viên hướng dẫn:** Huỳnh Xuân Phụng  
-**Thành viên:** Lê Phạm Quang Khánh (24110247), Trần Quyết Chiến (24110171)  
-**Môi trường:** AWS Academy Learner Lab, `us-east-1`
+> **Kết quả chính** — Nhóm đã tối ưu 10 truy vấn trên 1.000.000 dòng. Cả 10 truy vấn giữ nguyên kết quả, thời gian thực thi trung vị giảm từ 95,326% đến 99,977%. Khi chạy bốn luồng đọc trong ba phút, hệ thống xử lý trung bình 2.569,03 truy vấn/giây.
 
-## 1. Tiến độ hoàn thành
+[**Xem video demo**](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link) · [Mã nguồn GitHub](https://github.com/itsqkhanh06/mysql-query-performance-optimization) · [Sơ đồ kiến trúc](architecture.md) · [Bảng đo gốc](query-inventory.md)
 
-Tuần 4 tập trung kiểm thử tích hợp, hoàn thiện phép đo truy vấn, rà soát bảo mật và giám sát, dọn tài nguyên, rồi chuẩn bị báo cáo và demo. Phần kỹ thuật chính đã có bằng chứng: bảng `query_perf.bench_records` có 1.000.000 dòng, đủ 10 truy vấn có kết quả trước/sau, dashboard và slow-query log đã được kiểm tra, kết nối EC2 tới RDS dùng TLS.
+## 1. Thông tin chung
 
-| Hạng mục | Kết quả tuần 4 | Trạng thái |
-|---|---|---|
-| Tích hợp EC2 → RDS | Kết nối từ EC2 qua SSM, TLS hoạt động, truy vấn trả dữ liệu | Đã xác minh |
-| Tối ưu và kiểm thử SQL | Q1–Q10 có kết quả trước/sau; Q2–Q10 có năm mẫu mỗi phía; output được đối chiếu | Đã có minh chứng |
-| CloudWatch | Dashboard, slow log, probe 3,000286 giây và alarm CPU từ 80% trong 3 phút liên tiếp | Alarm OK, CPU phút 07:10 đạt 99,35% |
-| Bảo mật | RDS private, inbound 3306 giới hạn theo client SG, TLS, Enhanced Monitoring tắt; EC2 dùng profile Learner Lab | Đã xác minh |
-| IaC và tags | Dashboard được quản lý bằng CloudFormation; stack và tài nguyên liên quan có tags Project/Owner | Đã xác minh từ lượt rà soát ngày 29/12 |
-| Báo cáo, sơ đồ, evidence index, demo script | Nội dung tuần 4 đã hoàn thiện trong repo | Video demo được nhóm quay sau theo kế hoạch |
-| Workload và throughput | Sysbench 4 luồng trên `bench_records` một triệu dòng trong 180 giây, 462.431 SELECT, 2.569,03 QPS, p95 1,64 ms, 0 lỗi và 0 reconnect | Q5 và Sysbench 60 giây được đo riêng |
-| Chi phí toàn vòng | [Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. | [Ảnh đối soát](evidence/cost-weeks-2027-01-01.jpg) |
-| Worklog giờ thực tế | Khánh 12,3 giờ; Chiến 12,0 giờ, đều vượt mức tối thiểu 8 giờ | Đã cập nhật theo ngày trong [worklog tuần 4](worklog.md) |
-| Video demo | Có kịch bản, chưa có bản ghi video | Chưa hoàn tất |
+| Thông tin | Nội dung |
+|:---|:---|
+| Học phần | Cloud Computing đợt 2, học kỳ 1 năm học 2026–2027 |
+| Đề tài | [760 – MySQL query performance optimization: index, EXPLAIN, slow query log](https://projects-fit.hcmute.edu.vn/?view=student-mytopic&topic=760) |
+| Giảng viên hướng dẫn | Huỳnh Xuân Phụng |
+| Thời gian thực hiện tuần 4 | 27/12/2026 – 01/01/2027 |
+| Môi trường | AWS Academy Learner Lab, tài khoản `637423272984`, vùng `us-east-1` |
 
-### Cập nhật kiểm tra ngày 31/12/2026
+| Thành viên | MSSV | GitHub | Trách nhiệm chính | Giờ |
+|:---|:---:|:---|:---|---:|
+| Lê Phạm Quang Khánh | 24110247 | itsqkhanh06 | Kiến trúc, hạ tầng AWS, bảo mật, tích hợp, giám sát và chi phí | 12,3 |
+| Trần Quyết Chiến | 24110171 | QuytChin | Dữ liệu MySQL, thiết kế chỉ mục, kiểm tra kết quả và đo hiệu năng | 12,0 |
+| **Tổng cộng** | | | | **24,3** |
 
-EC2 `i-0dc324b919a49930a` được phát hiện đang chạy trong phiên Console, sau đó gửi lệnh stop và xác nhận trạng thái `Stopped`. Sau khi trang RDS tải đầy đủ, `database-1` được xác nhận `Stopped temporarily`; ảnh Console được lưu tại [ảnh RDS ngày 31/12](evidence/aws-2026-12-31-rds-stopped-final.jpg). Console Home hiển thị `$2.40` tại thời điểm mở trang. Cost Explorer ngày 01/01 cho kỳ tháng 12 tách rõ Usage `$2.6519500061` và Credit `-$2.6519519928`, nên số ròng là `-$0.0000019867` (xấp xỉ $0 sau credit). Khoản credit giải thích tổng ròng gần 0; phần chênh chính xác giữa Usage `$2.65195` và snapshot Console Home `$2.40` chưa xác định được vì khác thời điểm/cách tổng hợp. Chi tiết tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md). [Đối chiếu chi phí theo ngày](evidence/monitoring-cost.md) cho thấy Usage đến hết 30/12 là 2,4862 USD, riêng 31/12 là 0,1657 USD. Nhóm dùng tổng Usage tháng 12 và credit cùng kỳ để báo cáo.
+## 2. Phạm vi và mức độ hoàn thành yêu cầu tuần 4
 
-Theo yêu cầu, video demo được để lại thực hiện sau; kịch bản có sẵn không được tính là video đã hoàn tất.
+Ở tuần 3, nhóm đã kiểm chứng hiệu quả của chỉ mục trên truy vấn Q1. Trong tuần 4, nhóm đánh giá thêm chín truy vấn để kiểm tra hiệu quả khi thay đổi điều kiện lọc, khoảng thời gian và phép tổng hợp. Nhóm cũng kiểm tra khả năng ghi nhận truy vấn chậm khi nhiều kết nối cùng truy cập RDS.
 
-### Bổ sung kiểm tra AWS ngày 01/01/2027
+| Yêu cầu của GVHD | Kết quả cuối cùng | Đánh giá |
+|:---|:---|:---|
+| Kiểm thử toàn bộ hệ thống | EC2 truy cập RDS qua TLS, CloudWatch Logs ghi nhận đủ 10 mã truy vấn | Đạt |
+| Đo ít nhất 10 truy vấn trước và sau tối ưu | Mỗi phương án có 5 lần đo cho từng truy vấn, 10/10 cặp kết quả trùng khớp | Đạt |
+| Thử tải và nêu giới hạn | Sysbench chạy 180 giây trên bảng chính, ghi nhận thông lượng, độ trễ, lỗi và CPU | Đạt trong phạm vi tải đọc |
+| Đối soát chi phí và dọn tài nguyên | EC2 và RDS đã dừng sau kiểm thử. Chi phí ròng ghi nhận là 0,00 USD sau tín dụng | Chờ số liệu riêng ngày 01/01 |
+| Báo cáo và video tối đa 10 phút | Báo cáo có sơ đồ, số liệu, mã nguồn, ảnh và liên kết video tại mục 11 | Đã hoàn thành báo cáo và video |
+| Worklog tối thiểu 8 giờ/người | Cả hai có nhật ký và commit trong sáu ngày làm việc | Đạt |
 
-Trong Learner Lab, EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile` và SSM báo `Online`. RDS `database-1` là MySQL 8.4.13, lớp `db.t3.micro`, private và `available` trước cleanup. Truy vấn `COUNT(*)` trực tiếp trả đúng `1.000.000` dòng; hai composite index trên `bench_records` hiện diện. Phiên SQL xác nhận TLS `TLS_AES_256_GCM_SHA384`. Enhanced Monitoring vẫn tắt. Với engine/version/class/region hiện tại, API orderable options trả `SupportsPerformanceInsights=False`.
+## 3. Công việc và worklog đã thực hiện theo ngày
 
-Dashboard và stack CloudFormation vẫn tồn tại. CloudWatch slow-query log group đã được gắn tags `Project` và `Owner`, retention đặt 30 ngày. Lần lọc đầu sau `SELECT SLEEP(2)` trả rỗng; sau đó probe `SELECT SLEEP(3) AS log_probe` chạy thành công qua SSM và CloudWatch ghi event lúc `05:13:41 UTC`, `Query_time=3.000286`. Kết quả này xác nhận slow-query log đến CloudWatch sau độ trễ ingest. Transcript tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+### 3.1. Lê Phạm Quang Khánh — Hạ tầng và tích hợp AWS
 
-Trong phiên kiểm tra đầu tiên, trước các lượt Sysbench, CLI lúc `05:19:02 UTC` xác nhận EC2 và RDS đều `stopped`. Cost Explorer tách usage `$2.6519500061` và credit `-$2.6519519928`, đưa số ròng tháng 12 về `-$0.0000019867`. Transcript có mốc thời gian, kết quả chi phí và trạng thái tại [xác minh AWS ngày 01/01](evidence/aws-verification-2027-01-01.md).
+| Ngày | Công việc | Kết quả | Giờ | Commit |
+| :---: | :--- | :--- | ---: | ---: |
+| 27/12 | Rà mẫu CloudFormation, mạng, nhãn và giới hạn lab | Xác định các cấu hình cần kiểm chứng trên AWS | 1,8 | 3 |
+| 28/12 | Kiểm tra EC2, RDS, TLS và security group | Xác nhận đường kết nối riêng và vị trí lưu log | 1,8 | 1 |
+| 29/12 | Rà dashboard, IAM, nhãn và mẫu CloudFormation | Đối chiếu cấu hình triển khai và trạng thái cuối phiên | 2,1 | 4 |
+| 30/12 | Kiểm tra luồng EC2 → RDS → CloudWatch | Xác nhận kết nối mã hóa, nhật ký và chỉ số giám sát | 2,3 | 17 |
+| 31/12 | Đối soát chi phí và dừng máy khách | Lưu trạng thái EC2 và kết quả rà soát RDS | 2,2 | 3 |
+| 01/01 | Kiểm tra TLS, log, cảnh báo CPU và chi phí bốn tuần | Đối chiếu chỉ số CPU, lưu trạng thái dừng của EC2 và RDS | 2,1 | 8 |
+| **Tổng** |  |  | **12,3** | **36** |
 
-### Sysbench throughput và cleanup ngày 01/01/2027
+### 3.2. Trần Quyết Chiến — Cơ sở dữ liệu và kiểm thử hiệu năng
 
-Repository mặc định của Amazon Linux 2023 không có package `sysbench`. Nhóm lấy source Sysbench 1.1.0 từ GitHub `akopytov/sysbench`, build và cài bằng `make install`. Lượt thử ban đầu phát hiện binary 1.1.0 đang nạp Lua scripts cũ, gây lỗi tương thích; sau khi cài đồng bộ binary và scripts, workload `oltp_read_only` chạy sạch 60 giây với 4 threads. Kết quả: 27.734 transactions, 462,17 TPS, 443.744 queries, 7.394,75 QPS, latency trung bình 8,65 ms và p95 10,46 ms, không có lỗi hoặc reconnect. TLS được xác nhận (`require_secure_transport=1`, cipher `TLS_AES_256_GCM_SHA384`); bảng `sbtest1` đã được xóa sau run. Transcript và thông số nằm trong [minh chứng Sysbench throughput](evidence/sysbench-throughput-attempt-2027-01-01.md).
+| Ngày | Công việc | Kết quả | Giờ | Commit |
+| :---: | :--- | :--- | ---: | ---: |
+| 27/12 | Đo Q2 với hai kế hoạch truy cập | Xác định chỉ mục theo danh mục và cách kiểm tra đầu ra | 1,5 | 2 |
+| 28/12 | Đếm số dòng và kiểm tra kết quả Q2 | Xác nhận dữ liệu nền và đầu ra trước/sau tối ưu | 1,8 | 2 |
+| 29/12 | Đo Q2–Q10, mỗi phương án năm lần | Có kế hoạch thực thi, thời gian và kết quả đối chiếu | 2,2 | 7 |
+| 30/12 | Chạy lại Q3–Q10 và chạy đồng thời Q5 | Xác nhận 20 lượt Q5 trả dữ liệu giống nhau | 2,5 | 8 |
+| 31/12 | Rà đầu ra SQL và trạng thái RDS | Lưu ảnh và lệnh xác nhận RDS đã dừng | 1,9 | 3 |
+| 01/01 | Đối chiếu log Q1–Q10 và tổng hợp hai lượt Sysbench | Xác nhận đủ 10 sự kiện, thông lượng và độ trễ trên bảng chính | 2,1 | 11 |
+| **Tổng** |  |  | **12,0** | **33** |
 
-## 2. Công việc đã thực hiện
+### 3.3. Đối chiếu nhật ký với GitHub
 
-### 2.1. Kiểm thử tích hợp và dữ liệu
+Nhóm ghi thời lượng theo [worklog](worklog.md). Số commit tính đến phiên bản `df90c86`, trước khi xuất bản báo cáo tổng kết. Cột commit phản ánh số lần ghi nhận thay đổi của từng tài khoản trong ngày. Thời gian chạy thử, chờ dịch vụ và kiểm tra kết quả được theo dõi bằng nhật ký công việc. Hai nguồn Git trên máy và [lịch sử GitHub](https://github.com/itsqkhanh06/mysql-query-performance-optimization/commits/df90c866b9275033c44e1721aa322231b62cc6eb/) cùng trỏ đến phiên bản `df90c86` khi đối chiếu.
 
-Môi trường được mở qua AWS Academy Learner Lab bằng `Start Lab`, sau khi sẵn sàng chọn `AWS` để vào Console. EC2 `i-0dc324b919a49930a` dùng `LabInstanceProfile`/`LabRole` và được truy cập qua Systems Manager. RDS `database-1` chạy MySQL Community trong VPC dự án, không public. Kết nối từ EC2 tới RDS qua TCP/3306 đã thành công; client xác nhận TLS `TLS_AES_256_GCM_SHA384`.
+## 4. Kiến trúc và cấu hình AWS đã triển khai
 
-Bảng `query_perf.bench_records` có 1.000.000 dòng. Hai composite index dùng cho nhóm truy vấn account/date và category/date. Kết quả trước/sau được đối chiếu để đảm bảo index không làm thay đổi kết quả SELECT.
+Khánh triển khai máy khách kiểm thử trên EC2 trong VPC của nhóm. Chiến chạy các lệnh MySQL và Sysbench từ máy khách này. RDS tiếp nhận truy vấn qua mạng riêng, còn CloudWatch lưu nhật ký và hiển thị các chỉ số hoạt động.
 
-### 2.2. Kết quả tối ưu truy vấn
+```mermaid
+flowchart LR
+  A["Systems Manager"] -->|Run Command| B["EC2 · t3.micro"]
+  B -->|TLS · TCP 3306| C["RDS MySQL · database-1"]
+  C -->|Slow query log| D["CloudWatch Logs"]
+  C -->|CPU và độ trễ| E["CloudWatch Dashboard"]
+  D --> E
+  C -->|CPUUtilization| F["CloudWatch Alarm"]
+  G["CloudFormation"] --> E
+```
 
-Q3–Q10 được chạy lại ngày 30/12 bằng `EXPLAIN ANALYZE`, năm mẫu trước và năm mẫu sau cho mỗi truy vấn. Cả tám cặp trả kết quả khớp. Theo median ghi trong transcript ngày 30/12, thời gian giảm khoảng 95,33%–99,98%; bảng chi tiết và công thức nằm trong [kiểm kê truy vấn](query-inventory.md). Q1–Q2 được ghi theo minh chứng của các lượt chạy trước.
+| Thành phần | Cấu hình đã triển khai | Mục đích |
+|:---|:---|:---|
+| Amazon EC2 | `i-0dc324b919a49930a`, `t3.micro` | Chạy MySQL client, Bash, Lua và Sysbench |
+| Quyền truy cập | `LabRole`, `LabInstanceProfile`, Systems Manager Run Command | Sử dụng quyền có sẵn trong Learner Lab |
+| Amazon RDS | `database-1`, MySQL 8.4.13, `db.t3.micro`, 20 GiB gp2 | Lưu dữ liệu và thực thi truy vấn |
+| Dữ liệu | `query_perf.bench_records`, 1.000.000 dòng | Dùng chung cho phép đo SQL và thử tải chính |
+| Kết nối | `PubliclyAccessible=false`, TCP 3306 từ nhóm bảo mật EC2 | Giới hạn nguồn truy cập cơ sở dữ liệu |
+| Nhật ký | `/aws/rds/instance/database-1/slowquery`, lưu 30 ngày | Tra cứu thời gian chạy và số dòng đã xét |
+| Giám sát | `mysql-query-performance-week3` và `mysql-week4-db1-cpu` | Theo dõi CPU, kết nối, độ trễ và cảnh báo CPU |
 
-Q5 chạy thêm qua bốn worker đồng thời, mỗi worker năm lượt. Cả 20 lượt trả `COUNT(*)=1000`, `SUM(amount)=496200.00`. Một lần kiểm tra sau khi mở lab chỉ có một SELECT hợp lệ; bốn worker báo 0 lượt nên không tính vào benchmark. Ngày 01/01, workload Sysbench 1.1.0 riêng đã chạy sạch 60 giây với 4 threads, đạt 462,17 TPS/7.394,75 QPS; TLS và cleanup bảng thử đã được xác minh. Xem [minh chứng Sysbench throughput](evidence/sysbench-throughput-attempt-2027-01-01.md).
+[Sơ đồ triển khai chi tiết](architecture.md) · [Cấu hình EC2 và RDS](evidence/khanh-aws-environment-2026-12-28.md)
 
-### 2.3. Monitoring, security và IaC
+## 5. Kết quả kiểm thử tổng thể hệ thống
 
-Slow-query log group `/aws/rds/instance/database-1/slowquery` nhận probe chẩn đoán `SELECT SLEEP(1.2)` với `Query_time=1.203179` giây, truy vấn đếm bảng có `Query_time=1.014592` giây, đồng thời ghi nhận mẫu table scan Q10. Probe chỉ xác minh đường log tới CloudWatch, không được tính là benchmark. Dashboard `mysql-query-performance-week3` hiển thị metric CPU/kết nối, read/write latency và slow-query events. Metric kết nối trung bình theo phút có lúc bằng 0 do thời lượng workload ngắn; không dùng điều này để kết luận không có truy vấn. Chi tiết SQL/TLS ở [transcript xác minh ngày 30/12 của Chiến](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md).
+### 5.1. Kiểm tra luồng EC2 → RDS → CloudWatch
 
-RDS được xác nhận private, inbound TCP/3306 chỉ nhận từ EC2 client security group và Enhanced Monitoring tắt (`MonitoringInterval=0`). Lần kiểm tra ngày 01/01, API orderable options xác nhận Performance Insights không được hỗ trợ trên MySQL 8.4.13 / `db.t3.micro` trong `us-east-1`. EC2 dùng role/profile do Learner Lab cấp. CloudFormation tuần 3 tạo dashboard. Tuần 4 nhóm bổ sung [alarm CPU và kiểm tra hỗ trợ PI](evidence/monitoring-cost.md). Alarm theo dõi CPU trung bình từ 80% trong ba phút liên tiếp.
+| Bước kiểm tra | Thao tác | Kết quả quan sát | Đánh giá |
+|---:|:---|:---|:---:|
+| 1 | Khánh gửi lệnh tới EC2 qua Systems Manager | Run Command trả về `Success` | Đạt |
+| 2 | Khánh kiểm tra nguồn truy cập cổng 3306, Chiến kiểm tra `Ssl_cipher` trên phiên MySQL | Phiên kết nối dùng TLS, RDS không mở công khai | Đạt |
+| 3 | Chiến chạy `COUNT(*)` trên bảng chính | Đủ 1.000.000 dòng | Đạt |
+| 4 | Chiến kiểm tra cấu hình ghi log toàn cục và phiên làm việc | `slow_query_log=ON`, `long_query_time=1`, `log_output=FILE` | Đạt |
+| 5 | Chiến chạy 10 câu SQL có mã nhận diện, Khánh đối chiếu trên CloudWatch | Tìm thấy đủ mã từ `FIT760R1_Q01` đến `FIT760R1_Q10` | Đạt |
+| 6 | Nhóm đối chiếu thời gian chạy Sysbench với biểu đồ CPU | Có hai mẫu CPU trọn phút trong khoảng chạy tải | Đạt |
+| 7 | Nhóm kiểm tra trạng thái sau khi kết thúc phiên thử nghiệm | EC2 và RDS cùng ở trạng thái `stopped` | Đạt |
 
-### 2.4. Dọn tài nguyên
+### 5.2. Xác nhận 10 truy vấn trong slow query log
 
-Sau lượt Sysbench 180 giây, EC2 dừng trước RDS. CLI xác nhận RDS dừng lúc 07:16:44 UTC. [Kiểm tra lại lúc 07:19:43 UTC](evidence/ec2-rds-stopped-2027-01-01.jpg) cho thấy cả hai đều `stopped`.
+Nhóm mở 10 kết nối đồng thời, mỗi kết nối chạy một truy vấn với `IGNORE INDEX` để tái hiện kế hoạch quét bảng. Mỗi câu SQL có mã riêng để tìm đúng sự kiện trong CloudWatch. Nhóm giữ ngưỡng một giây và không dùng `SLEEP` để tạo độ trễ.
 
-[Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01.
+| Mã sự kiện | Thời gian (giây) | Số dòng đã xét |
+| :--- | ---: | ---: |
+| FIT760R1_Q01 | 3,155056 | 1.000.005 |
+| FIT760R1_Q02 | 3,061619 | 1.000.000 |
+| FIT760R1_Q03 | 2,925789 | 1.000.001 |
+| FIT760R1_Q04 | 3,053761 | 1.000.005 |
+| FIT760R1_Q05 | 2,902243 | 1.000.000 |
+| FIT760R1_Q06 | 2,934921 | 1.000.010 |
+| FIT760R1_Q07 | 3,065632 | 1.000.001 |
+| FIT760R1_Q08 | 3,093009 | 1.000.005 |
+| FIT760R1_Q09 | 2,987185 | 1.000.001 |
+| FIT760R1_Q10 | 2,911637 | 1.000.000 |
 
-## 3. Công việc worklog đã thực hiện
+CloudWatch ghi nhận cả 10 sự kiện lúc **07:33:50 UTC ngày 01/01/2027**. Khi 10 kết nối cùng quét bảng, mỗi truy vấn mất khoảng 2,9–3,2 giây. Các số liệu này chứng minh đường truyền log hoạt động dưới tải. Mục 6 dùng các lần chạy riêng để đo tác động của chỉ mục.
 
-Các đầu việc kỹ thuật được tách theo vai trò AWS/monitoring của Khánh và CSDL/SQL của Chiến, gắn với transcript và ảnh ở [danh mục minh chứng](evidence/README.md). [Worklog tuần 4](worklog.md) ghi tổng giờ do nhóm xác nhận; giờ theo ngày được phân chia theo đầu việc và minh chứng tương ứng.
+[Ảnh CloudWatch Logs](evidence/slowlog-events-2027-01-01.jpg) · [Đầu ra SSM](evidence/slowlog-detail-2027-01-01.jpg) · [Bảng đối chiếu từng sự kiện](evidence/slowlog-q1-q10.md)
 
-| Ngày | Thành viên | Công việc đã thực hiện | Kết quả / minh chứng | Giờ thực tế |
-|---|---|---|---|---:|
-| 27/12 | Lê Phạm Quang Khánh | Rà checklist, IaC, tags, network và giới hạn Learner Lab | Checklist và template dashboard được đối chiếu; [README tuần 4](README.md), [CloudFormation](../week3/cloudformation/monitoring-dashboard.yaml) | 1,8 |
-| 27/12 | Trần Quyết Chiến | Đo Q2 trước/sau covering index, kiểm tra plan và output | [Ghi chú benchmark](evidence/day1-aws-query-check.md), ảnh trước/sau trong [worklog](worklog.md) | 1,5 |
-| 28/12 | Lê Phạm Quang Khánh | Kiểm tra EC2/RDS, TLS, security group, slow-query log và monitoring | EC2 dùng `LabInstanceProfile`, RDS private và TLS hoạt động; [ghi chú môi trường](evidence/khanh-aws-environment-2026-12-28.md) | 1,8 |
-| 28/12 | Trần Quyết Chiến | Xác nhận row count, baseline Q2 và output SELECT | 1.000.000 dòng; output trước/sau khớp; [ghi chú baseline](evidence/quytchin-baseline-2026-12-28.md) | 1,8 |
-| 29/12 | Lê Phạm Quang Khánh | Rà dashboard/logs, IAM, SG, tags và CloudFormation, kiểm tra cleanup | [CloudWatch](evidence/khanh-cloudwatch-2026-12-29.md), [security](evidence/khanh-security-2026-12-29.png), [audit](evidence/khanh-cloudwatch-audit-2026-12-29.png) | 2,1 |
-| 29/12 | Trần Quyết Chiến | Đo Q2 và Q3–Q10 trước/sau bằng `EXPLAIN ANALYZE` và đối chiếu output | Năm mẫu mỗi phía; [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md), [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-29.md) | 2,2 |
-| 30/12 | Lê Phạm Quang Khánh | Kiểm tra tích hợp TLS, SG, monitoring, dashboard và trạng thái tài nguyên | [Transcript tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md), [cleanup](evidence/khanh-aws-cleanup-2026-12-30.md) | 2,3 |
-| 30/12 | Trần Quyết Chiến | Chạy Q3–Q10 và Q5 concurrent; xác nhận TLS, row count và slow-query event | Q3–Q10 năm mẫu mỗi phía, Q5 4 workers × 5 lượt; [benchmark](evidence/quytchin-q3-q10-benchmark-2026-12-30.md), [workload](evidence/quytchin-concurrent-load-2026-12-30.md) | 2,5 |
-| 31/12 | Lê Phạm Quang Khánh | Rà chi phí, dừng EC2 và kiểm tra trạng thái RDS | [Ghi nhận AWS/chi phí](evidence/khanh-aws-cost-cleanup-2026-12-31.md), [ảnh EC2 stopped](evidence/aws-2026-12-31-ec2-stopped.jpg) | 2,2 |
-| 31/12 | Trần Quyết Chiến | Rà kết quả kỹ thuật, xác nhận RDS stopped và lưu minh chứng cuối | [Transcript RDS](evidence/quytchin-rds-stopped-final-2026-12-31.md), [ảnh RDS stopped](evidence/aws-2026-12-31-rds-stopped-final.jpg) | 1,9 |
-| 01/01 | Lê Phạm Quang Khánh | Rà TLS, log, alarm CPU và chi phí bốn tuần, xác nhận EC2/RDS đã dừng | [Giám sát và chi phí](evidence/monitoring-cost.md), [cleanup](evidence/ec2-rds-stopped-2027-01-01.jpg) | 2,1 |
-| 01/01 | Trần Quyết Chiến | Rà Q1–Q10, tổng hợp Sysbench 60 giây trên bảng thử và 180 giây trên bảng chính một triệu dòng, đối chiếu CPU theo phút và cập nhật báo cáo | [Kết quả và CPU](evidence/sysbench-million.md), [ảnh SSM](evidence/sysbench-million-2027-01-01.jpg) | 2,1 |
+## 6. Kết quả tối ưu 10 truy vấn MySQL
 
-## 4. Minh chứng
+### 6.1. Phương pháp đo
 
-Danh mục được chia theo kết nối và kiểm thử, benchmark SQL, CloudWatch, bảo mật, tags/IaC và cleanup tại [week4/evidence/README.md](evidence/README.md). Những minh chứng chính:
+Chiến sử dụng kết quả Q1 đã đo ở tuần 3 và kết quả Q2–Q10 ở tuần 4. Với mỗi truy vấn, nhóm giữ nguyên điều kiện lọc và phép tổng hợp, so sánh kế hoạch quét bảng với kế hoạch sử dụng chỉ mục. Khi chỉ mục đã tồn tại, nhóm dùng `IGNORE INDEX` và `FORCE INDEX` để kiểm soát kế hoạch trong phép thử.
 
-- [Benchmark Q3–Q10 ngày 30/12](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) và [ảnh benchmark](evidence/aws-2026-12-30-benchmark.jpg).
-- [Workload Q5 bốn workers](evidence/quytchin-concurrent-load-2026-12-30.md).
-- [Slow-query log và CloudWatch](evidence/aws-2026-12-30-cloudwatch-slowquery.png), [dashboard sau workload](evidence/aws-2026-12-30-dashboard-after-load.png), [metrics CLI](evidence/aws-2026-12-30-metrics.jpg), [ảnh metrics đã crop](evidence/aws-2026-12-30-metrics.png).
-- [Kết quả kết nối TLS khi RDS đang chạy](evidence/aws-2026-12-30-end-to-end.png), [ảnh Console trạng thái RDS dừng cuối](evidence/aws-2026-12-30-rds-stopped-final.jpg), [transcript cleanup AWS ngày 30/12](evidence/khanh-aws-cleanup-2026-12-30.md).
-- [Q5 validation sau khi mở lab](evidence/quytchin-rds-q5-post-start-validation-2026-12-30.md), có ghi rõ các worker 0 lượt không được tính vào workload.
-- [SQL/TLS/slow log do Chiến xác minh](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) và [trạng thái tích hợp AWS cuối do Khánh xác minh](evidence/khanh-aws-integration-final-2026-12-30.md).
-- [Kiểm tra chi phí và cleanup ngày 31/12](evidence/khanh-aws-cost-cleanup-2026-12-31.md); ghi nhận EC2 `Stopped`, RDS `database-1` `Stopped temporarily`; [transcript ngày 01/01](evidence/aws-verification-2027-01-01.md) phân tách Usage/Credit và số ròng.
-- [Transcript kiểm tra AWS ngày 01/01](evidence/aws-verification-2027-01-01.md); xác nhận chính xác row count, index, TLS, PI support, tag/retention của log group và CLI xác nhận EC2/RDS đã `stopped`.
-- [Sysbench throughput ngày 01/01](evidence/sysbench-throughput-attempt-2027-01-01.md); ghi cách xử lý lệch phiên bản, kết quả workload, TLS và cleanup.
+1. Chạy `EXPLAIN ANALYZE` năm lần cho từng phương án và lấy trung vị thời gian thực thi.
+2. Kiểm tra cách MySQL đọc dữ liệu và số dòng đi qua bước truy cập bảng hoặc chỉ mục.
+3. Chạy riêng câu `SELECT` để so sánh các nhóm, số lượng, tổng hoặc trung bình tương ứng.
+4. Tính **mức giảm (%) = (thời gian trước − thời gian sau) / thời gian trước × 100**.
 
-[Sysbench](evidence/sysbench-million-2027-01-01.jpg) · [Alarm CPU](evidence/cloudwatch-cpu-alarm-2027-01-01.jpg) · [EC2 và RDS đã dừng](evidence/ec2-rds-stopped-2027-01-01.jpg) · [Chi phí bốn tuần](evidence/cost-weeks-2027-01-01.jpg)
+### 6.2. Hai chỉ mục bao phủ
 
-## 5. Triển khai và cách tái lập
+| Mã | Tên chỉ mục | Thứ tự cột | Truy vấn sử dụng |
+|:---:|:---|:---|:---|
+| A | `idx_bench_account_created_status_amount` | `account_id`, `created_at`, `status`, `amount` | Q1, Q3, Q4, Q8, Q10 |
+| B | `idx_bench_category_created_status_amount` | `category_id`, `created_at`, `status`, `amount` | Q2, Q5, Q6, Q7, Q9 |
 
-Sơ đồ luồng triển khai ở [architecture.md](architecture.md). Script benchmark Q3–Q10 là [`rds/benchmark-q3-q10.sh`](rds/benchmark-q3-q10.sh); các câu SQL đại diện trước, tạo index và sau tối ưu nằm trong thư mục [`rds/`](rds/). Dashboard được triển khai bằng template [CloudFormation tuần 3](../week3/cloudformation/monitoring-dashboard.yaml).
+Cột đầu tiên phù hợp với điều kiện lọc theo tài khoản hoặc danh mục. Những cột còn lại chứa thời điểm, trạng thái và giá trị cần tổng hợp. Vì các cột truy vấn cần đều có trong chỉ mục, MySQL có thể đọc trực tiếp từ chỉ mục. Nhóm dùng hai chỉ mục chung cho mười câu SQL.
 
-Trình tự tái lập: mở Learner Lab, chọn `Start Lab`, đợi trạng thái sẵn sàng, chọn `AWS`; kiểm tra region `us-east-1`; xác nhận EC2/RDS và profile; chạy benchmark qua SSM; xác minh log và dashboard; lưu output; cuối phiên dừng tài nguyên và kiểm tra trạng thái cuối bằng CLI hoặc Console.
+### 6.3. Kết quả EXPLAIN ANALYZE và thời gian thực thi
 
-## 6. Kế hoạch hoàn tất và nộp sản phẩm
+Trước tối ưu, kế hoạch `Table scan` đọc khoảng 1.000.000 dòng mỗi truy vấn. Sau tối ưu, kế hoạch `Covering index range scan` đọc phạm vi nhỏ hơn. Cột **Dòng sau** là số dòng tại bước quét chỉ mục, có thể lớn hơn số dòng kết quả sau khi nhóm.
 
-| Bước | Việc cần làm tiếp | Điều kiện chốt |
-|---|---|---|
-| 1 | Cập nhật worklog theo ngày và tổng giờ nhóm xác nhận | Khánh 12,3 giờ; Chiến 12,0 giờ, đều đạt tối thiểu 8 giờ |
-| 2 | Chạy lại truy vấn Cost Explorer cùng kỳ khi AWS cập nhật | Kiểm tra nhóm phí ngày 01/01 và cờ Estimated |
-| 3 | Quay demo theo [kịch bản](demo-script.md), thời lượng không quá 10 phút | Video thật trình bày kiến trúc, truy vấn trước/sau, CloudWatch và trạng thái cleanup; phần này do thành viên quay sau |
-| 4 | Rà lần cuối báo cáo, sơ đồ, minh chứng và kịch bản demo | Các tài liệu liên kết đúng, giới hạn thử nghiệm và phần video còn chờ quay được ghi rõ |
+Các truy vấn Q3–Q6, Q8 và Q10 lọc từ ngày 01 đến hết ngày 12/01/2024. Q7 và Q9 dùng khoảng ngắn hơn trong cùng tháng.
 
-## 7. Giới hạn hiện tại
+| Mã | Điều kiện và phép tính | Chỉ mục | Dòng sau | Trước (ms) | Sau (ms) | Giảm | Dữ liệu |
+| :---: | :--- | :---: | ---: | ---: | ---: | ---: | :---: |
+| Q1 | Tài khoản 120000–140000, cả năm 2024, nhóm trạng thái | A | 20.001 | 357 | 16,2 | 95,46% | Khớp |
+| Q2 | Danh mục 120, cả năm 2024, nhóm trạng thái | B | 1.000 | 371 | 0,915 | 99,75% | Khớp |
+| Q3 | Tài khoản 120000, nhóm trạng thái | A | 1 | 350 | 0,0809 | 99,977% | Khớp |
+| Q4 | Tài khoản 210000–229999, nhóm trạng thái | A | 20.000 | 353 | 16,5 | 95,326% | Khớp |
+| Q5 | Danh mục 120, đếm và tính tổng | B | 1.000 | 278 | 0,510 | 99,817% | Khớp |
+| Q6 | Danh mục 110–119, nhóm theo danh mục | B | 10.000 | 304 | 5,13 | 98,313% | Khớp |
+| Q7 | Danh mục 100, từ 01 đến hết 04/01, nhóm trạng thái | B | 346 | 340 | 0,361 | 99,894% | Khớp |
+| Q8 | Tài khoản 400000–409999, trung bình theo trạng thái | A | 10.000 | 360 | 7,97 | 97,786% | Khớp |
+| Q9 | Danh mục 999, từ 05 đến hết 09/01, nhóm trạng thái | B | 432 | 343 | 0,434 | 99,873% | Khớp |
+| Q10 | Tài khoản 500000–509999, trạng thái 2 | A | 10.000 | 507 | 4,05 | 99,201% | Khớp |
 
-Lượt tải ba phút mô phỏng bốn luồng đọc, chưa đánh giá tải ghi. Không so trực tiếp TPS với lượt 60 giây vì mỗi sự kiện có số truy vấn khác nhau.
+### 6.4. Kiểm tra tính đúng và giải thích kết quả
 
-[Chi phí 04/12–01/01](evidence/monitoring-cost.md) tạm tính 2,65195 USD trước credit, 0,00 USD sau credit. AWS chưa trả nhóm phí ngày 01/01. Video demo đang chờ nhóm quay.
+- **Q1** trả về cùng năm nhóm trạng thái, số lượng và tổng tiền khớp nhau. Thời gian giảm từ 357 xuống 16,2 ms, tương đương nhanh hơn khoảng 22 lần.
+- **Q3** lọc đúng một tài khoản và chỉ đọc một dòng qua chỉ mục. Đây là trường hợp có mức giảm thời gian lớn nhất trong bộ thử.
+- **Q4** vẫn đọc 20.000 dòng do điều kiện bao gồm một dải tài khoản rộng. Mức giảm 95,326% thấp nhất trong mười truy vấn, dù thời gian đã giảm hơn 336 ms.
+- **Q2 và Q5** cùng lọc danh mục 120 nhưng khác khoảng thời gian và cách nhóm. Q2 trả về nhóm `status=0` với tổng `496200.00`. Q5 trả về 1.000 dòng và tổng `496200.00` ở cả hai phương án.
+- **Q6–Q10** giữ nguyên kết quả tổng hợp theo từng điều kiện. Riêng Q8, nhóm so sánh cả số lượng và giá trị trung bình của từng nhóm trạng thái.
 
-## 8. Hỗ trợ AI
+**Kết quả kiểm tra dữ liệu đạt 10/10.** Hiệu quả phụ thuộc vào số dòng thỏa điều kiện lọc. Các mức giảm trên áp dụng cho bộ dữ liệu và kế hoạch đã đo trong lab.
 
-Trong tuần 4, AI hỗ trợ viết script chạy Q1–Q10 đồng thời, lọc sự kiện CloudWatch, viết Lua, gửi lệnh kiểm thử qua SSM, tạo alarm và biên tập kết quả. Nhóm cũng dùng AI để diễn giải yêu cầu, gợi ý cách tổ chức benchmark và minh chứng, hỗ trợ đọc output AWS CLI/CloudWatch, kiểm tra trạng thái trên AWS Console và lưu ảnh minh chứng theo yêu cầu, đồng thời hỗ trợ biên tập báo cáo. Các số liệu và trạng thái tài nguyên nêu trong báo cáo được đối chiếu với transcript, ảnh hoặc AWS Console; tài nguyên và phép đo được triển khai/chạy trên AWS Learner Lab. Trước khi bảo vệ, các thành viên cần rà lại câu lệnh, template và cấu hình để giải thích được từng phần.
+[Q1](../week3/evidence/query-benchmark.txt) · [Q2](evidence/quytchin-q2-benchmark-2026-12-29.md) · [Q3–Q10](evidence/quytchin-q3-q10-benchmark-2026-12-30.md) · [Bảng đối chiếu đầy đủ](query-inventory.md)
+
+## 7. Kết quả kiểm thử tải Sysbench
+
+### 7.1. Kịch bản kiểm thử
+
+| Kịch bản | Cách thực hiện | Kết quả |
+|:---|:---|:---|
+| Kiểm tra tính nhất quán của Q5 | 4 tiến trình, mỗi tiến trình chạy Q5 đã tối ưu 5 lần | 20/20 lượt cùng trả về `COUNT(*)=1000` và `SUM(amount)=496200.00` |
+| Kiểm tra công cụ | Sysbench chạy `oltp_read_only` trong 60 giây trên bảng `sbtest1` gồm 10.000 dòng | Xác nhận công cụ hoạt động trên EC2 |
+| Đo tải trên dữ liệu chính | Sysbench 1.1.0, 4 luồng đọc trong 180 giây trên `bench_records` | Hoàn thành 462.431 lượt đọc, không có lỗi được bỏ qua hoặc lần kết nối lại |
+
+Chiến sử dụng kịch bản Lua để mỗi lượt chọn ngẫu nhiên một `category_id` từ 1 đến 999, sau đó thực hiện một câu `SELECT` tính số dòng và tổng `amount`. Script kiểm tra bảng có đủ một triệu dòng trước khi bắt đầu. Mỗi lượt chỉ đọc danh mục được chọn.
+
+### 7.2. Kết quả trên bảng một triệu dòng
+
+| Chỉ số | Giá trị | Ý nghĩa |
+|:---|---:|:---|
+| Thời gian thực tế | 180,0025 giây | Khoảng thời gian Sysbench ghi nhận |
+| Tổng truy vấn đọc | 462.431 | Mỗi sự kiện thực hiện một truy vấn |
+| Truy vấn ghi | 0 | Kịch bản chỉ đọc dữ liệu |
+| Thông lượng | 2.569,03 truy vấn/giây | Số truy vấn xử lý trung bình mỗi giây |
+| Độ trễ trung bình | 1,56 ms | Thời gian trung bình mỗi sự kiện |
+| Phân vị 95 | 1,64 ms | Khoảng 95% sự kiện hoàn thành trong mức thời gian này |
+| Lỗi được bỏ qua / kết nối lại | 0 / 0 | Sysbench không ghi nhận hai loại sự cố này |
+
+### 7.3. Đối chiếu tải với CPU của RDS
+
+Trong cửa sổ chạy lệnh từ 07:08:41 đến 07:11:42 UTC, Khánh và Chiến đối chiếu được hai phút đầy đủ trên CloudWatch. CPU trung bình tăng từ **57,14% lúc 07:09** lên **99,35% lúc 07:10**. CPU gần đạt giới hạn trong một phút dù độ trễ trung bình của cả lượt chạy vẫn thấp.
+
+Kết quả phản ánh tải đọc bốn luồng trong ba phút. Nhóm chưa đánh giá tải ghi, tải hỗn hợp hoặc khả năng duy trì thông lượng trong nhiều giờ. Hai kịch bản Sysbench sử dụng bảng và câu SQL khác nhau nên không thể dùng tỷ lệ thông lượng giữa chúng để tính hiệu quả của chỉ mục.
+
+[Thử tải Q5](evidence/quytchin-concurrent-load-2026-12-30.md) · [Kịch bản Lua](rds/read-million.lua) · [Lệnh chạy](rds/run-million.sh) · [Ảnh Sysbench](evidence/sysbench-million-2027-01-01.jpg) · [Kết quả và CPU](evidence/sysbench-million.md)
+
+## 8. Bảo mật, CloudWatch và tự động hóa
+
+### 8.1. Bảo mật và giới hạn Learner Lab
+
+| Hạng mục | Kết quả kiểm tra |
+|:---|:---|
+| Phạm vi mạng | RDS đặt trong mạng riêng. Quy tắc inbound TCP 3306 chỉ nhận nguồn từ security group của EC2 chạy thử tải. |
+| Mã hóa đường truyền | RDS bật `require_secure_transport=ON`. Nhóm kiểm tra `Ssl_cipher` trên phiên MySQL để xác nhận kết nối thực tế. |
+| Quyền vận hành | EC2 sử dụng `LabInstanceProfile` được cấp sẵn. Nhóm gửi lệnh qua AWS Systems Manager. |
+| Enhanced Monitoring | Đã tắt theo yêu cầu đề tài. |
+| Performance Insights | Cấu hình RDS trong Learner Lab không hỗ trợ. Nhóm sử dụng slow query log, EXPLAIN ANALYZE và chỉ số CloudWatch để phân tích. |
+
+### 8.2. Gắn nhãn tài nguyên AWS (Project và Owner)
+
+Nhóm dùng nhãn `Project` để nhận diện tài nguyên của đề tài và nhãn `Owner` để xác định nhóm phụ trách. Các tài nguyên trong bảng cùng dùng giá trị `Project=mysql-query-performance-optimization`.
+
+| Tài nguyên | Giá trị Owner | Minh chứng |
+|:---|:---|:---|
+| EC2 · `i-0dc324b919a49930a` | `student-team` | [Ảnh nhãn EC2](../week2/evidence/17-ec2-tags.png) |
+| RDS · `database-1` | `student-team` | [Ảnh nhãn RDS](../week2/evidence/17-rds-tags.png) |
+| CloudFormation · Stack giám sát | `student-team` | [Kết quả kiểm tra stack](evidence/khanh-cloudwatch-2026-12-29.md) |
+| CloudWatch Dashboard | `student-team` | [Kết quả kiểm tra dashboard](evidence/aws-verification-2027-01-01.md) |
+| CloudWatch Logs · Nhóm log truy vấn chậm | `student-team` | [Kết quả kiểm tra log group](evidence/aws-verification-2027-01-01.md) |
+| CloudWatch Alarm · `mysql-week4-db1-cpu` | `Khanh-Chien` | [Cấu hình cảnh báo](monitoring/rds-cpu.json) |
+
+Nhóm đã xác nhận cả hai nhãn trên năm tài nguyên đầu qua ảnh AWS và kết quả kiểm tra. Riêng cảnh báo CPU, tệp JSON khai báo đủ hai nhãn nhưng chưa có kết quả truy xuất nhãn trực tiếp từ AWS.
+
+### 8.3. Giám sát và cảnh báo
+
+Khánh dùng dashboard để theo dõi CPU, số kết nối, độ trễ đọc/ghi và sự kiện truy vấn chậm. Nhóm đối chiếu các thời điểm tăng tải với log để xác định truy vấn đã chạy trong khoảng thời gian đó.
+
+| Thuộc tính cảnh báo | Giá trị |
+|:---|:---|
+| Tên | `mysql-week4-db1-cpu` |
+| Dịch vụ và chỉ số | `AWS/RDS`, `CPUUtilization` của `database-1` |
+| Điều kiện | CPU trung bình từ 80% trở lên trong 3 chu kỳ liên tiếp, mỗi chu kỳ 60 giây |
+| Khi thiếu dữ liệu | `notBreaching`, coi điểm thiếu là không vượt ngưỡng |
+| Kết quả quan sát | Có một phút vượt ngưỡng. Dữ liệu này chưa đủ để xác nhận cảnh báo chuyển sang `ALARM`. |
+
+### 8.4. Phần đã tự động hóa
+
+| Thành phần | Cách nhóm sử dụng |
+|:---|:---|
+| [CloudFormation](../week3/cloudformation/monitoring-dashboard.yaml) | Triển khai dashboard bằng mẫu cấu hình có thể sử dụng lại |
+| [Cấu hình cảnh báo JSON](monitoring/rds-cpu.json) | Lưu riêng tên, chỉ số, ngưỡng, chu kỳ đánh giá và nhãn của cảnh báo CPU |
+| [Đo Q3–Q10](rds/benchmark-q3-q10.sh) | Thực hiện các lượt đo và đối chiếu kết quả hai phương án |
+| [Chạy truy vấn đồng thời](rds/slowlog-sql.sh) | Mở 10 kết nối và gắn mã nhận diện cho từng câu SQL |
+| [Lọc sự kiện CloudWatch](rds/slowlog-filter.sh) | Trích mã truy vấn, thời gian và số dòng đã xét để so sánh với lệnh trên EC2 |
+
+## 9. Tối ưu chi phí và dọn dẹp tài nguyên
+
+### 9.1. Đối soát bốn tuần
+
+Khánh tổng hợp chi phí toàn tài khoản Learner Lab theo ngày UTC trong Cost Explorer. Khoảng thời gian tính phí bám theo kỳ báo cáo trên FIT, do đó tuần 4 tính từ 26/12, còn nhật ký làm việc bắt đầu ngày 27/12. Dữ liệu chưa lọc riêng theo nhãn dự án.
+
+| Tuần | Kỳ đối soát | Sử dụng (USD) | Tín dụng (USD) |
+| :--- | :---: | ---: | ---: |
+| 1 | 04–11/12 | 0,0007212000 | −0,0007212000 |
+| 2 | 12–18/12 | 0,4955247222 | −0,4955247269 |
+| 3 | 19–25/12 | 0,9545283661 | −0,9545286447 |
+| 4 | 26/12–01/01 | 1,2011757178 | −1,2011774212 |
+| **Tạm tính** | **04/12/2026–01/01/2027** | **2,6519500061** | **−2,6519519928** |
+
+Sau khi trừ tín dụng, **chi phí ròng đã ghi nhận làm tròn đến cent là 0,00 USD**. Tại thời điểm tra cứu 07:23:47 UTC ngày 01/01/2027, Cost Explorer chưa hiển thị riêng chi phí phát sinh ngày 01/01. Tổng trên là số liệu tạm tính của tài khoản.
+
+Console Home từng hiển thị 2,40 USD, trong khi Cost Explorer ghi nhận khoảng 2,65 USD cho tháng 12. Nhóm dùng Cost Explorer vì có thể xác định kỳ tính và tách riêng phần sử dụng với tín dụng. Ảnh của Console Home chưa đủ thông tin để xác định nguyên nhân toàn bộ chênh lệch.
+
+### 9.2. Trạng thái sau kiểm thử
+
+| Tài nguyên | Biện pháp kiểm soát chi phí | Trạng thái ghi nhận |
+|:---|:---|:---|
+| EC2 | Dừng máy khách sau khi thu thập kết quả | `stopped` |
+| RDS MySQL | Dừng phiên bản cơ sở dữ liệu, giữ bộ dữ liệu cho demo | `stopped` |
+| CloudWatch Logs | Đặt thời gian lưu để giới hạn lượng log tích lũy | 30 ngày |
+| Dữ liệu và cấu hình | Giữ dữ liệu, dashboard và mã nguồn để kiểm tra lại | Chưa xóa toàn bộ tài nguyên |
+
+Nhóm xác nhận cả EC2 và RDS đã dừng lúc **07:39:18 UTC ngày 01/01/2027**, sau lần kiểm tra 10 truy vấn trong slow query log. Đây là trạng thái tại thời điểm kết thúc phiên đo. Dung lượng lưu trữ vẫn được giữ lại.
+
+[Ảnh Cost Explorer](evidence/cost-weeks-2027-01-01.jpg) · [Đối soát chi phí](evidence/monitoring-cost.md) · [Ảnh trạng thái dừng](evidence/slowlog-stop-2027-01-01.jpg)
+
+## 10. Tổng kết mức độ hoàn thành toàn bộ đề tài
+
+### 10.1. Sản phẩm qua bốn tuần
+
+| Tuần | Phần việc của Khánh | Phần việc của Chiến | Kết quả chung |
+|:---:|:---|:---|:---|
+| 1 | Thiết kế kiến trúc, chuẩn bị hạ tầng và nhãn tài nguyên | Phân tích bài toán dữ liệu, xác định hướng đo SQL | Hoàn thành 5/5 hạng mục nền tảng |
+| 2 | Kết nối EC2 với RDS riêng, kiểm tra nhóm bảo mật và CloudWatch Logs | Nạp một triệu dòng, kiểm tra slow query log và đo truy vấn khi chưa có chỉ mục | Có hệ thống chạy trên AWS và số liệu ban đầu |
+| 3 | Kiểm tra TLS, triển khai dashboard bằng CloudFormation | Tạo chỉ mục theo tài khoản, đo Q1 và đối chiếu năm nhóm kết quả | Q1 giảm từ 357 xuống 16,2 ms |
+| 4 | Kiểm thử tích hợp, rà giám sát, cảnh báo, chi phí và trạng thái tài nguyên | Đánh giá đủ 10 truy vấn, kiểm tra tính đúng, thử tải và đối chiếu log | Có bảng đo hoàn chỉnh, kết quả Sysbench và 10 sự kiện truy vấn chậm |
+
+### 10.2. Đối chiếu sản phẩm với yêu cầu đề tài
+
+| Sản phẩm theo đề bài | Kết quả bàn giao |
+|:---|:---|
+| RDS MySQL có ít nhất một triệu dòng | Bảng `query_perf.bench_records` có đúng 1.000.000 dòng |
+| Phân tích truy vấn chậm | Có mã, thời gian thực thi và số dòng đã xét của 10 truy vấn trong CloudWatch Logs |
+| Tối ưu ít nhất 10 truy vấn | Hai chỉ mục bao phủ, 10 cặp kế hoạch và thời gian trước/sau, dữ liệu trả về khớp 10/10 |
+| Kịch bản tải có thể chạy lại | Có script Bash, Lua, cấu hình Sysbench và kết quả trên bảng chính |
+| Mã nguồn, kiến trúc và minh chứng | Kho GitHub lưu mã theo tuần, sơ đồ, mẫu CloudFormation, đầu ra lệnh và ảnh AWS |
+
+## 11. Danh mục minh chứng, GitHub và video demo
+
+**[Mở video trình diễn trên Google Drive](https://drive.google.com/file/d/11pPldArH_2yvWLQnyPxlfQ0tiaG-5c9i/view?usp=drive_link)**
+
+| Nội dung cần kiểm tra | Tài liệu và minh chứng |
+|:---|:---|
+| Kiến trúc và tích hợp | [Sơ đồ AWS](architecture.md) · [Kết quả kiểm thử tích hợp](evidence/khanh-aws-integration-final-2026-12-30.md) |
+| TLS, dữ liệu và log | [Đầu ra kiểm tra MySQL](evidence/quytchin-sql-tls-rowcount-slowlog-2026-12-30.md) · [Ảnh SSM](evidence/slowlog-detail-2027-01-01.jpg) |
+| Tối ưu SQL | [Bảng Q1–Q10](query-inventory.md) · [SQL tạo chỉ mục theo danh mục](rds/02-category-date-index.sql) |
+| Slow query log | [Ảnh 10 sự kiện](evidence/slowlog-events-2027-01-01.jpg) · [Thời gian từng câu](evidence/slowlog-q1-q10.md) |
+| Thử tải | [Ảnh chạy trên một triệu dòng](evidence/sysbench-million-2027-01-01.jpg) · [Thông lượng, độ trễ và CPU](evidence/sysbench-million.md) |
+| CloudWatch | [Dashboard và cấu hình](evidence/khanh-cloudwatch-2026-12-29.md) · [Ảnh cảnh báo CPU](evidence/cloudwatch-cpu-alarm-2027-01-01.jpg) |
+| Chi phí và tài nguyên | [Chi phí bốn tuần](evidence/cost-weeks-2027-01-01.jpg) · [EC2 và RDS đã dừng](evidence/slowlog-stop-2027-01-01.jpg) |
+| Tiến độ của thành viên | [Worklog theo ngày](worklog.md) · [Kho mã nguồn GitHub](https://github.com/itsqkhanh06/mysql-query-performance-optimization) |
+
+## 12. Khai báo hỗ trợ AI
+
+Nhóm sử dụng ChatGPT và Codex để phân tích yêu cầu, gợi ý cách thiết kế phép đo, hỗ trợ viết và kiểm tra SQL, Bash, Lua. Trong quá trình triển khai, AI hỗ trợ gửi lệnh qua Systems Manager, cấu hình cảnh báo CPU, lọc sự kiện CloudWatch, lưu ảnh minh chứng, đối chiếu đầu ra và biên tập báo cáo.
+
+Khánh phụ trách kiểm tra cấu hình AWS, kết nối, chi phí và trạng thái dịch vụ. Chiến phụ trách đối chiếu kế hoạch thực thi, dữ liệu trả về và kết quả thử tải. Số liệu trong báo cáo lấy từ các lần chạy trên AWS Learner Lab, có đường dẫn đến đầu ra lệnh và ảnh tương ứng tại mục 11.
+
+## 13. Kết luận
+
+Trên bảng một triệu dòng, hai chỉ mục bao phủ đã giúp cả mười truy vấn giảm thời gian thực thi và giữ nguyên kết quả. Q3 chỉ đọc một dòng qua chỉ mục, trong khi Q4 vẫn phải đọc 20.000 dòng. Sự khác biệt này cho thấy khi đánh giá một chỉ mục, nhóm cần xem cả số dòng thực tế MySQL đọc và thời gian chạy.
+
+Khi chạy đồng thời, nhóm tìm thấy đủ 10 truy vấn trong CloudWatch Logs. Với tải đọc bốn luồng, hệ thống đạt trung bình 2.569,03 truy vấn/giây nhưng CPU có một phút lên tới 99,35%. Nếu tăng số người dùng đồng thời, nhóm cần đo thêm độ trễ và CPU trong khoảng thời gian dài hơn trước khi kết luận về khả năng chịu tải.
+
+Nhóm đã lưu mã nguồn, sơ đồ kiến trúc, kết quả đo và minh chứng AWS để có thể chạy lại các phép thử. Hai tài nguyên tính toán đã dừng sau phiên kiểm thử. Chi phí phát sinh riêng ngày 01/01 cần được đối chiếu khi AWS có số liệu.
